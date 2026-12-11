@@ -1,0 +1,9 @@
+{
+  "name": "starwars-map",
+  "private": true,
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test",
+    "dev": "python3 -m http.server 5173 --bind 127.0.0.1"
+  }
+}

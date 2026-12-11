@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030916">
+<title>Карта галактики · Star Wars</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+<canvas id="sky" tabindex="0" aria-label="Интерактивная карта галактики. Стрелки перемещают карту, плюс и минус меняют масштаб. Нажмите / для поиска."></canvas>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 52 52" class="mark" aria-hidden="true">
+   <g fill="none" stroke="currentColor"><circle cx="26" cy="26" r="20" stroke-width="1.5" stroke-dasharray="51 6 13 4 25 6 14 7" transform="rotate(-12 26 26)"/>
+   <g transform="rotate(-35 26 26)"><ellipse cx="26" cy="26" rx="28" ry="9" stroke-width="1.8"/><ellipse cx="26" cy="26" rx="15" ry="5" stroke-width="1.1"/></g></g><circle cx="26" cy="26" r="5" fill="currentColor"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/>
+  </svg>
+  <div><small>STAR WARS</small><h1>Карта галактики</h1></div>
+ </div>
+ <div id="finder">
+  <div class="glass field"><i data-icon="search"></i><input id="query" aria-label="Поиск по карте" placeholder="Поиск планеты или системы" autocomplete="off" spellcheck="false"><kbd>/</kbd><button id="clear" title="Очистить" data-icon="close" hidden></button></div>
+  <div id="results" class="glass popup" hidden></div>
+ </div>
+ <div class="options">
+  <div class="glass modes"><button id="flat">2D</button><button id="space" class="active">3D</button></div>
+  <button class="glass" id="layers" title="Слои карты" aria-expanded="false"><i data-icon="layers"></i><span>Слои</span></button>
+  <button class="glass" id="help" title="Управление и источники" data-icon="help"></button>
+ </div>
+ <div class="glass popup" id="settings" hidden><h2>Слои карты</h2><section id="switches"></section><div id="categories"></div></div>
+</header>
+<div id="tools">
+ <div class="glass zoom"><button id="plus" data-icon="plus" title="Приблизить (+)"></button><output id="scale"></output><button id="minus" data-icon="minus" title="Отдалить (−)"></button></div>
+ <button class="glass" id="home" data-icon="target" title="Начальный вид (0)"></button>
+ <button class="glass" id="fit" data-icon="fit" title="Вся карта (F)"></button>
+ <button class="glass" id="full" data-icon="full" title="На весь экран"></button>
+</div>
+<aside id="legend">
+ <button id="collapse" aria-expanded="true">Гиперпути <i data-icon="up"></i></button>
+ <div id="keys"></div>
+</aside>
+<div id="tip" role="tooltip" class="glass" hidden><div class="hint"><span id="type"></span><b id="cell"></b></div><strong id="name"></strong><p id="description" lang="en"></p><a class="open" id="article" target="_blank" rel="noopener noreferrer">Открыть в Вукипедии ↗</a></div>
+<button id="compass" title="Север сверху • Сбросить поворот"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#05101caa" stroke="#69849c" stroke-width=".7"/><circle cx="40" cy="40" r="27" fill="none" stroke="#9bb7c8" stroke-dasharray="1 6.07" stroke-width="3"/><g id="needle"><path fill="#f2c578" d="M40 19 47 44 40 40 33 44Z"/><path fill="#90a8bf" d="M40 61 34 44 40 42 46 44Z"/></g></svg></button>
+<footer><span id="coord"></span><div class="gestures"><span><i data-icon="hand"></i>Перемещение</span><span><i data-icon="orbit"></i>ПКМ · Вращение</span><span><i data-icon="mouse"></i>Масштаб</span></div><a href="https://starwars.fandom.com/wiki/Map:Map_of_the_galaxy" target="_blank" rel="noopener">Wookieepedia ↗</a></footer>
+<dialog id="info" class="glass">
+ <button data-icon="close" title="Закрыть" id="dismiss"></button>
+ <h2>Управление картой</h2>
+ <p>Потяните карту мышью или пальцем. Колесо и жест двумя пальцами меняют масштаб. Для поворота и наклона в 3D потяните правой кнопкой мыши или с зажатым Shift. На сенсорном экране поворачивайте и перемещайте два пальца.</p>
+ <p>Чтобы прочитать описание, наведите курсор на объект или удерживайте его пальцем. Нажатие на метку или подпись открывает статью в новой вкладке. Поиск по имени или квадрату, например K-9, перемещает камеру. В легенде можно выделить один из пяти главных маршрутов. Остальные доступны через поиск или золотые ромбы на карте.</p>
+ <p><kbd>/</kbd> Поиск　 <kbd>0</kbd> Сброс　 <kbd>F</kbd> Вся карта　 <kbd>Esc</kbd> Закрыть</p>
+ <h2>Данные карты</h2><p id="counts"></p>
+ <p>Координаты XY перенесены без изменения. При отдалении пересекающиеся подписи скрываются. Все названия планет можно включить в слоях. Высоты в источнике отсутствуют. Размеры и вид планет условны. Линии гиперпутей обведены по изображению вручную. В слоях можно включить оригинал для сравнения.</p>
+ <p>Метки и описания © участники <a href="https://starwars.fandom.com/wiki/Map:Map_of_the_galaxy?action=history" target="_blank" rel="noopener">Wookieepedia</a> · <a href="https://www.fandom.com/licensing" target="_blank" rel="noopener">CC BY-SA</a>. <a href="https://starwars.fandom.com/wiki/File:Galaxy_Map_Full.png" target="_blank" rel="noopener">Оригинал карты</a> и Star Wars принадлежат правообладателям. Фанатский проект.</p>
+</dialog>
+<script>const source=/*SOURCE*/, lanes=/*LANES*/;const disc=new Image(),reference=new Image();disc.src='/*DISC*/';reference.src='/*REF*/';</script>
+<script>/*CODE*/</script>
+</body></html>
