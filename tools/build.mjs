@@ -13,7 +13,7 @@ for (const { databank } of Object.values(inhabitants).flat()) {
 }
 const assets = {
   STYLE: read('src/style.css'),
-  CODE: ['model', 'routing', 'planets', 'render', 'app', 'planner'].map((name) => read('src/' + name + '.js')).join('\n'),
+  CODE: ['model', 'routing', 'ruler', 'planets', 'render', 'app', 'planner'].map((name) => read('src/' + name + '.js')).join('\n'),
   INHABITANTS: serialize(inhabitants),
   PORTRAITS: serialize(portraits),
   SOURCE: json('data/map.json'),
