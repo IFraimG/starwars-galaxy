@@ -675,18 +675,65 @@ dialog a {
   mix-blend-mode: screen;
 }
 
+#tip:not(.held) :is(#closeTip, #article),
+#tip.held #tipHint {
+  display: none;
+}
+#tipHint {
+  color: var(--gold);
+  font-size: 12px;
+}
 #tip.held {
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(680px, calc(100dvh - 28px));
   pointer-events: auto;
   z-index: 6;
+  user-select: text;
+  outline: none;
+  padding: 14px 20px 0;
+  background: #07101efc;
+  box-shadow: 0 14px 55px #000b;
+}
+#tip.held .hint {
+  min-height: 28px;
+  gap: 12px;
+}
+#closeTip {
+  min-width: 40px;
+  height: 40px;
+  margin: -6px -9px -6px auto;
+}
+#tip.held #name {
+  margin: 4px 0 10px;
+  font-size: 24px;
+}
+#tip.held #details {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #47627b transparent;
+}
+#tip.held #description {
+  display: block;
+  overflow: visible;
 }
 #tip.held .open {
   display: block;
-  padding: 9px 0;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 550;
 }
-#tip.held #description {
-  max-height: 28dvh;
-  overflow: auto;
-  display: block;
+@media (max-width: 600px) {
+  #tip.held {
+    top: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-height: min(70dvh, 590px);
+  }
 }
 #sky {
   -webkit-touch-callout: none;
@@ -1045,14 +1092,22 @@ dialog a {
  <button id="collapse" aria-expanded="true">Гиперпути <i data-icon="up"></i></button>
  <div id="keys"></div>
 </aside>
-<div id="tip" role="tooltip" class="glass" hidden><div class="hint"><span id="type"></span><b id="cell"></b></div><strong id="name"></strong><p id="description" lang="en"></p><a class="open" id="article" target="_blank" rel="noopener noreferrer">Открыть в Вукипедии ↗</a></div>
+<div id="tip" role="tooltip" aria-labelledby="name" tabindex="-1" class="glass" hidden>
+ <div class="hint"><span id="type"></span><b id="cell"></b><button id="closeTip" title="Закрыть карточку" data-icon="close"></button></div>
+ <strong id="name"></strong>
+ <div id="details">
+  <p id="description" lang="en"></p>
+ </div>
+ <span id="tipHint"></span>
+ <a class="open" id="article" target="_blank" rel="noopener noreferrer">Открыть в Вукипедии ↗</a>
+</div>
 <button id="compass" title="Север сверху • Сбросить поворот"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#05101caa" stroke="#69849c" stroke-width=".7"/><circle cx="40" cy="40" r="27" fill="none" stroke="#9bb7c8" stroke-dasharray="1 6.07" stroke-width="3"/><g id="needle"><path fill="#f2c578" d="M40 19 47 44 40 40 33 44Z"/><path fill="#90a8bf" d="M40 61 34 44 40 42 46 44Z"/></g></svg></button>
 <footer><span id="coord"></span><div class="gestures"><span><i data-icon="hand"></i>Перемещение</span><span><i data-icon="orbit"></i>ПКМ · Вращение</span><span><i data-icon="mouse"></i>Масштаб</span></div><a href="https://starwars.fandom.com/wiki/Map:Map_of_the_galaxy" target="_blank" rel="noopener">Wookieepedia ↗</a></footer>
 <dialog id="info" class="glass">
  <button data-icon="close" title="Закрыть" id="dismiss"></button>
  <h2>Управление картой</h2>
  <p>Потяните карту мышью или пальцем. Колесо и жест двумя пальцами меняют масштаб. Для поворота и наклона в 3D потяните правой кнопкой мыши или с зажатым Shift. На сенсорном экране поворачивайте и перемещайте два пальца.</p>
- <p>Чтобы прочитать описание, наведите курсор на объект или удерживайте его пальцем. Нажатие на метку или подпись открывает статью в новой вкладке. Поиск по имени или квадрату, например K-9, перемещает камеру. В легенде можно выделить один из пяти главных маршрутов. Остальные доступны через поиск или золотые ромбы на карте.</p>
+ <p>Наведите курсор на объект для краткой справки. Нажмите на планету, спутник или подпись, чтобы закрепить карточку. Из неё можно открыть Вукипедию. Карточка закрывается крестиком, нажатием вне неё или клавишей Esc. У остальных объектов нажатие сразу открывает статью. Поиск по имени или квадрату, например K-9, перемещает камеру. В легенде можно выделить один из пяти главных маршрутов. Остальные доступны через поиск или золотые ромбы на карте.</p>
  <p>В режиме «Маршрут» укажите две планеты или спутника через поиск в панели или нажатием на карту. Выберите вариант, чтобы увидеть его целиком. Сплошная линия идёт по гиперпутям, пунктир показывает участки вне сети. При выборе маршрута каждый парсек вне сети получает вчетверо больший вес. Длины указаны без весов. Прямой перелёт условный.</p>
  <p>По <a href="https://www.starwars.com/star-wars-galaxy-map" target="_blank" rel="noopener">The Essential Atlas</a> сторона квадрата равна 5 000 световых лет. Расстояния оценены по плоской карте без учёта высот и препятствий.</p>
  <p><kbd>/</kbd> Поиск　 <kbd>0</kbd> Сброс　 <kbd>F</kbd> Вся карта　 <kbd>Esc</kbd> Закрыть</p>
@@ -2001,13 +2056,16 @@ function hit(x, y, touch = false) {
     if (flight.open && v.p.cat !== 1 && v.p.cat !== 2) continue
     const r = Math.hypot(v.x - x, v.y - y)
     if (r < Math.max(touch ? 13 : 6, v.r + 3) && r - v.r * 0.25 < dist) {
-      best = v.p
+      best = v
       dist = r - v.r * 0.25
     }
   }
   const label = labels.find((b) =>
     (!flight.open || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
-  return label && (label.p === hover || !best || dist > 3) ? label.p : best
+  // A small dot behind a visible label should not steal clicks on its text.
+  if (label && (label.p === hover || !best || dist > 3 || (!enabled.allNames && best.r <= 4)))
+    return label.p
+  return best?.p || null
 }
 function render() {
   pending = 0
@@ -2076,27 +2134,45 @@ function stop() {
   cancelAnimationFrame(moveId)
   moveId = 0
 }
-function pointAt(p, x, y) {
-  if (hover && hoverArea && x >= hoverArea.a && x <= hoverArea.b && y >= hoverArea.t && y <= hoverArea.d)
+let held = false
+function pointAt(p, x, y, pin = false) {
+  if (p === hover && held === pin) return
+  if (!pin && hoverArea && x >= hoverArea.a && x <= hoverArea.b && y >= hoverArea.t && y <= hoverArea.d)
     return
-  if (p === hover) return
   hoverArea = p ? labels.find((b) => b.p === p) : null
-  if (!p) tip.classList.remove('held')
   hover = p
+  held = pin
   tip.hidden = !p
-  canvas.style.cursor = p ? 'pointer' : 'grab'
+  tip.classList.toggle('held', held)
+  tip.setAttribute('role', held ? 'dialog' : 'tooltip')
+  canvas.style.cursor = p && !held ? 'pointer' : 'grab'
   if (p) {
     $('name').textContent = p.name
     $('type').textContent = kinds[p.cat]
     $('cell').textContent = p.cell
     $('description').textContent = p.description
     $('article').href = p.link
+    $('tipHint').textContent = flight.open ? 'Нажмите для выбора точки' :
+      p.cat === 1 || p.cat === 2 ? 'Нажмите для подробностей' : 'Открыть в Вукипедии ↗'
+    $('details').scrollTop = 0
     const w = tip.offsetWidth,
       h = tip.offsetHeight
-    tip.style.left = clamp(x + 26 + w > width - 12 ? x - w - 26 : x + 26, 6, width - w - 6) + 'px'
+    const left = x + w + 26 > width - 12 ? x - w - 26 : x + 26
+    tip.style.left = clamp(left, 6, width - w - 6) + 'px'
     tip.style.top = clamp(y - h * 0.52, 12, height - h - 12) + 'px'
+    if (held) tip.focus({ preventScroll: true })
   }
   draw()
+}
+function closeTip() {
+  pointAt(null)
+  canvas.focus({ preventScroll: true })
+}
+$('closeTip').onclick = closeTip
+function activatePoint(p, x, y) {
+  if (flight.open) pickStop(p)
+  else if (p.cat === 1 || p.cat === 2) pointAt(p, x, y, true)
+  else window.open(p.link, '_blank', 'noopener,noreferrer')
 }
 function fly(dest) {
   stop()
@@ -2289,7 +2365,7 @@ $('clear').onclick = () => {
   input.focus()
 }
 document.addEventListener('pointerdown', (e) => {
-  if (tip.classList.contains('held') && !tip.contains(e.target)) pointAt(null)
+  if (held && !tip.contains(e.target)) pointAt(null)
   if (!$('finder').contains(e.target)) results.hidden = true
   if (!settings.contains(e.target) && !$('layers').contains(e.target)) showSettings(false)
 })
@@ -2314,8 +2390,8 @@ function startGesture(rotate, moved) {
 canvas.oncontextmenu = (e) => e.preventDefault()
 canvas.onpointerdown = (e) => {
   if (e.button !== 0 && e.button !== 2) return
-  const target =
-    e.pointerType === 'touch' ? hit(e.clientX, e.clientY, true) : hover || hit(e.clientX, e.clientY)
+  const touch = e.pointerType === 'touch'
+  const target = !touch && !held && hover ? hover : hit(e.clientX, e.clientY, touch)
   stop()
   pointAt(null)
   canvas.setPointerCapture(e.pointerId)
@@ -2328,8 +2404,7 @@ canvas.onpointerdown = (e) => {
     pressTimer = setTimeout(() => {
       if (!drag || drag.moved) return
       drag.held = true
-      tip.classList.add('held')
-      pointAt(target, drag.x, drag.y)
+      pointAt(target, drag.x, drag.y, true)
     }, 490)
   }
 }
@@ -2337,7 +2412,7 @@ canvas.onpointermove = (e) => {
   const x = e.clientX,
     y = e.clientY
   if (!drag) {
-    if (e.pointerType !== 'touch' && !moveId) pointAt(hit(x, y), x, y)
+    if (!held && e.pointerType !== 'touch' && !moveId) pointAt(hit(x, y), x, y)
     return
   }
   if (!fingers.has(e.pointerId)) return
@@ -2381,9 +2456,7 @@ function release(e) {
   drag = null
   canvas.style.cursor = 'grab'
   if (click) {
-    const p = target
-    if (flight.open && p) pickStop(p)
-    else if (p) window.open(p.link, '_blank', 'noopener,noreferrer')
+    if (target) activatePoint(target, e.clientX, e.clientY)
     else {
       focusPoint = null
       selectRoute('')
@@ -2392,7 +2465,7 @@ function release(e) {
 }
 canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = release
 canvas.onpointerleave = () => {
-  if (!drag && !tip.classList.contains('held')) pointAt(null)
+  if (!drag && !held) pointAt(null)
 }
 canvas.addEventListener(
   'wheel',
@@ -2414,7 +2487,10 @@ canvas.addEventListener(
 )
 document.addEventListener('keydown', (e) => {
   if ($('info').open || e.target.tagName === 'INPUT' || e.altKey || e.ctrlKey || e.metaKey) return
+  if (held && e.key === 'Escape') return closeTip()
+  if (held && tip.contains(e.target) && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
   if (e.key === '/') {
+    pointAt(null)
     e.preventDefault()
     if (flight.open) fields[editing].focus()
     else input.focus()
@@ -2429,7 +2505,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Enter' && focusPoint && e.target === canvas) {
     e.preventDefault()
-    window.open(focusPoint.link, '_blank', 'noopener,noreferrer')
+    stop()
+    activatePoint(focusPoint, ...cam.screen(focusPoint.x, focusPoint.y))
   }
   if (e.key === '0') $('home').click()
   if (e.key.toLowerCase() === 'f') $('fit').click()
@@ -2445,7 +2522,10 @@ document.addEventListener('keydown', (e) => {
   }
 })
 disc.onload = reference.onload = draw
-window.addEventListener('resize', resize)
+window.addEventListener('resize', () => {
+  pointAt(null)
+  resize()
+})
 resize()
 
 const planner = $('planner'), matches = $('matches')

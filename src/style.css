@@ -668,18 +668,65 @@ dialog a {
   mix-blend-mode: screen;
 }
 
+#tip:not(.held) :is(#closeTip, #article),
+#tip.held #tipHint {
+  display: none;
+}
+#tipHint {
+  color: var(--gold);
+  font-size: 12px;
+}
 #tip.held {
+  display: flex;
+  flex-direction: column;
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(680px, calc(100dvh - 28px));
   pointer-events: auto;
   z-index: 6;
+  user-select: text;
+  outline: none;
+  padding: 14px 20px 0;
+  background: #07101efc;
+  box-shadow: 0 14px 55px #000b;
+}
+#tip.held .hint {
+  min-height: 28px;
+  gap: 12px;
+}
+#closeTip {
+  min-width: 40px;
+  height: 40px;
+  margin: -6px -9px -6px auto;
+}
+#tip.held #name {
+  margin: 4px 0 10px;
+  font-size: 24px;
+}
+#tip.held #details {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #47627b transparent;
+}
+#tip.held #description {
+  display: block;
+  overflow: visible;
 }
 #tip.held .open {
   display: block;
-  padding: 9px 0;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 550;
 }
-#tip.held #description {
-  max-height: 28dvh;
-  overflow: auto;
-  display: block;
+@media (max-width: 600px) {
+  #tip.held {
+    top: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    max-height: min(70dvh, 590px);
+  }
 }
 #sky {
   -webkit-touch-callout: none;
