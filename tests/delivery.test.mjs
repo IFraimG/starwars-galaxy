@@ -16,7 +16,7 @@ test('Embedded offline application is current and scripts parse', () => {
   for (const [, js] of scripts) new Script(js)
   for (const data of [source, lanes])
     assert.ok(html.includes(JSON.stringify(data).replaceAll('<', '\\u003c')))
-  for (const file of ['app.js', 'planner.js', 'style.css', 'model.js', 'routing.js', 'ruler.js', 'render.js', 'planets.js'])
+  for (const file of ['app.js', 'planner.js', 'ruler-ui.js', 'style.css', 'model.js', 'routing.js', 'ruler.js', 'render.js', 'planets.js'])
     assert.ok(html.includes(read('src/' + file)))
 })
 test('Anchors connect to the actual markers and segments stay local', () => {

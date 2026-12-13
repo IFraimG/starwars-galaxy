@@ -102,3 +102,31 @@ function writeSketch(storage, id, sketch) {
   storage.setItem(rulerKey, JSON.stringify(items))
   return items
 }
+
+// Lay out arrows in screen pixels so tilt and zoom affect their direction
+// and spacing along the line, without making the arrowheads grow or shrink.
+function rulerArrows(projected, width, height) {
+  const segments = [], arrows = []
+  let total = 0
+  for (let i = 1; i < projected.length; i++) {
+    const [x, y] = projected[i - 1]
+    const dx = projected[i][0] - x, dy = projected[i][1] - y, length = Math.hypot(dx, dy)
+    if (!length) continue
+    segments.push({ x, y, dx, dy, length })
+    total += length
+  }
+  if (!total) return arrows
+  const step = total / Math.max(1, Math.round(total / 82))
+  // Offset from the midpoint to separate the two directions of a return trip.
+  let next = step * (total < 55 ? 0.5 : 0.64)
+  for (const { x, y, dx, dy, length } of segments) {
+    while (next < length) {
+      const ax = x + dx * next / length, ay = y + dy * next / length
+      if (ax >= -10 && ax <= width + 10 && ay >= -10 && ay <= height + 10)
+        arrows.push([ax, ay, Math.atan2(dy, dx)])
+      next += step
+    }
+    next -= length
+  }
+  return arrows
+}

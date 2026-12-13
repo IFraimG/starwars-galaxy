@@ -5,6 +5,7 @@ const formatPc = (value) => Math.round(value).toLocaleString('ru-RU') + ' пк'
 let editing = 0, matchIndex = 0
 
 function setPlanner(open) {
+  if (open && ruler.open) setRuler(false)
   flight.open = open
   planner.hidden = !open
   document.body.classList.toggle('planning', open)
@@ -101,19 +102,24 @@ function showFlight(route, active) {
 
 // Fit the entire polyline into the area left free by the panel and controls.
 function frameFlight() {
-  const panel = planner.getBoundingClientRect()
+  frameRoute(planner, flight.route.legs)
+}
+function frameRoute(element, legs) {
+  const panel = element.getBoundingClientRect()
   const bottomPanel = panel.width > width / 2
   const left = bottomPanel ? 40 : panel.right + 55
   const right = width - (bottomPanel ? 68 : 100)
-  const top = bottomPanel ? 95 : 112
-  const bottom = bottomPanel ? panel.top - 44 : height - 78
-  const vertices = flight.route.legs.flatMap((leg) => leg.vertices)
+  const top = element === rulerPanel && width <= 780 ? 148 : bottomPanel ? 95 : 112
+  // Leave room for expanding stop details and save feedback on small screens.
+  const panelTop = element === rulerPanel ? Math.min(panel.top, height / 2 - 10) : panel.top
+  const bottom = bottomPanel ? panelTop - 44 : height - 78
+  const vertices = legs.flatMap((leg) => leg.vertices)
   const xs = vertices.map((p) => p.x), ys = vertices.map((p) => p.y)
   const x = Math.min(...xs), y = Math.min(...ys)
   const dx = Math.max(...xs) - x, dy = Math.max(...ys) - y
   const fit = Math.min((right - left) / dx, (bottom - top) / dy) / cam.base
   const closePair = 110 / (Math.hypot(dx, dy) * cam.base)
-  const zoom = clamp(fit, 0.05, clamp(closePair, 16, 72))
+  const zoom = dx || dy ? clamp(fit, 0.05, clamp(closePair, 16, 72)) : 3
   const scale = cam.base * zoom
   fly({
     x: x + dx / 2 + (cam.cx - (left + right) / 2) / scale,

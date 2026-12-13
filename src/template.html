@@ -21,6 +21,7 @@
  <div id="finder">
   <div class="glass field"><i data-icon="search"></i><input id="query" aria-label="Поиск по карте" placeholder="Поиск планеты или системы" autocomplete="off" spellcheck="false"><kbd>/</kbd><button id="clear" title="Очистить" data-icon="close" hidden></button></div>
   <button class="glass" id="plan" aria-expanded="false" aria-controls="planner"><i data-icon="route"></i>Маршрут</button>
+  <button class="glass" id="measure" aria-expanded="false" aria-controls="rulerPanel"><i data-icon="ruler"></i>Линейка</button>
   <div id="results" class="glass popup" hidden></div>
  </div>
  <div class="options">
@@ -54,6 +55,31 @@
   </div>
  </div>
  <p class="estimate">Оценка по карте · 1 квадрат ≈ 1 533 пк</p>
+</section>
+<section id="rulerPanel" class="glass" aria-labelledby="rulerTitle" hidden>
+ <div class="planHead">
+  <h2 id="rulerTitle">Линейка</h2>
+  <button id="fitSketch" data-icon="fit" title="Показать весь путь"></button>
+  <button id="undoStop" data-icon="undo" title="Убрать последнюю точку"></button>
+  <button id="clearSketch" title="Очистить линию на карте">Очистить</button>
+  <button id="endRuler" data-icon="close" title="Закрыть линейку"></button>
+ </div>
+ <p id="rulerHint"></p>
+ <ol id="rulerStops" aria-label="Остановки"></ol>
+ <div id="rulerTotal" hidden><strong id="rulerLength"></strong><span id="rulerOutside"></span></div>
+ <div id="palette" role="group" aria-label="Цвет линии">
+  <label title="Свой цвет"><input type="color" id="lineColor" aria-label="Свой цвет линии"></label>
+ </div>
+ <form id="saveSketch">
+  <input id="sketchName" placeholder="Название маршрута" maxlength="80" aria-label="Название маршрута" autocomplete="off">
+  <button id="saveLine">Сохранить</button>
+  <button type="button" id="copyLine" title="Сохранить как новый маршрут" data-icon="copy" hidden></button>
+ </form>
+ <p id="rulerStatus" role="status"></p>
+ <details id="library">
+  <summary>Мои маршруты <span id="sketchCount"></span></summary>
+  <ul id="savedSketches"></ul>
+ </details>
 </section>
 <div id="tools">
  <div class="glass zoom"><button id="plus" data-icon="plus" title="Приблизить (+)"></button><output id="scale"></output><button id="minus" data-icon="minus" title="Отдалить (−)"></button></div>
@@ -89,6 +115,8 @@
  <p>Потяните карту мышью или пальцем. Колесо и жест двумя пальцами меняют масштаб. Для поворота и наклона в 3D потяните правой кнопкой мыши или с зажатым Shift. На сенсорном экране поворачивайте и перемещайте два пальца.</p>
  <p>Наведите курсор на объект для краткой справки. Нажмите на планету, спутник или подпись, чтобы закрепить карточку. Из неё можно открыть Вукипедию. Карточка закрывается крестиком, нажатием вне неё или клавишей Esc. У остальных объектов нажатие сразу открывает статью. Поиск по имени или квадрату, например K-9, перемещает камеру. В легенде можно выделить один из пяти главных маршрутов. Остальные доступны через поиск или золотые ромбы на карте.</p>
  <p>В режиме «Маршрут» укажите две планеты или спутника через поиск в панели или нажатием на карту. Выберите вариант, чтобы увидеть его целиком. Сплошная линия идёт по гиперпутям, пунктир показывает участки вне сети. При выборе маршрута каждый парсек вне сети получает вчетверо больший вес. Длины указаны без весов. Прямой перелёт условный.</p>
+ <p>В режиме «Линейка» выбирайте по очереди планеты и спутники на карте или через верхний поиск. Между остановками строится кратчайший путь по сети. Пунктир показывает подлёт к ближайшему доступному участку. Стрелки указывают направление. Нажмите на остановку в списке, чтобы посмотреть гиперпути и промежуточные миры.</p>
+ <p>Выберите цвет, введите название и нажмите «Сохранить». Маршруты доступны в этом браузере в разделе «Мои маршруты». «Очистить» убирает линию с карты и позволяет начать новую. Удалить сохранённый маршрут можно отдельно в списке.</p>
  <p>По <a href="https://www.starwars.com/star-wars-galaxy-map" target="_blank" rel="noopener">The Essential Atlas</a> сторона квадрата равна 5 000 световых лет. Расстояния оценены по плоской карте без учёта высот и препятствий.</p>
  <p><kbd>/</kbd> Поиск　 <kbd>0</kbd> Сброс　 <kbd>F</kbd> Вся карта　 <kbd>Esc</kbd> Закрыть</p>
  <h2>Данные карты</h2><p id="counts"></p>

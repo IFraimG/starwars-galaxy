@@ -854,24 +854,24 @@ dialog a {
 #finder {
   display: flex;
   gap: 8px;
-  width: clamp(396px, 36vw, 540px);
+  width: clamp(454px, 44vw, 650px);
 }
 .field {
   flex: 1;
   min-width: 0;
 }
-#plan {
+:is(#plan, #measure) {
   height: 46px;
   padding: 0 14px;
   color: var(--gold);
   border-color: #ffcf8050;
   font-weight: 550;
 }
-#plan[aria-expanded='true'] {
+:is(#plan, #measure)[aria-expanded='true'] {
   color: var(--gold);
   background: #352b1e;
 }
-#planner {
+:is(#planner, #rulerPanel) {
   position: fixed;
   z-index: 2;
   left: var(--pad);
@@ -882,7 +882,7 @@ dialog a {
   padding: 4px 16px 13px;
   background: #06101ef5;
 }
-.planning #legend {
+:is(.planning, .measuring) #legend {
   display: none;
 }
 .planHead,
@@ -1021,9 +1021,9 @@ dialog a {
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
-@media (min-width: 781px) and (max-width: 1040px) {
+@media (min-width: 781px) and (max-width: 1079px) {
   #finder {
-    width: 340px;
+    width: clamp(312px, 100vw - 476px, 445px);
   }
   #finder kbd, #layers span {
     display: none;
@@ -1031,7 +1031,7 @@ dialog a {
   #layers {
     padding: 0;
   }
-  #plan {
+  :is(#plan, #measure) {
     padding: 0 8px;
     gap: 6px;
   }
@@ -1043,7 +1043,7 @@ dialog a {
   #finder {
     width: 100%;
   }
-  #plan {
+  :is(#plan, #measure) {
     padding: 0 10px;
     height: 40px;
     font-size: 13px;
@@ -1052,10 +1052,10 @@ dialog a {
   #finder input::placeholder {
     font-size: 13px;
   }
-  .planning #finder, .planning footer, .planning #compass {
+  .planning #finder, :is(.planning, .measuring) footer, :is(.planning, .measuring) #compass {
     display: none;
   }
-  #planner {
+  :is(#planner, #rulerPanel) {
     top: 72px;
     max-height: calc(100dvh - 84px);
     width: min(342px, 45vw);
@@ -1066,7 +1066,7 @@ dialog a {
   }
 }
 @media (max-width: 690px) and (orientation: portrait), (max-width: 560px) {
-  #planner {
+  :is(#planner, #rulerPanel) {
     left: 10px;
     right: 10px;
     width: auto;
@@ -1078,7 +1078,7 @@ dialog a {
     top: 70px;
     transform: none;
   }
-  .planning #home, .planning #full, .planning #fit {
+  :is(.planning, .measuring) :is(#home, #full, #fit) {
     display: none;
   }
   #choices {
@@ -1099,17 +1099,279 @@ dialog a {
   }
 }
 @media (max-height: 550px) and (min-width: 561px) {
-  #planner {
+  :is(#planner, #rulerPanel) {
     top: 76px;
     max-height: calc(100dvh - 86px);
   }
-  .planning footer {
+  :is(.planning, .measuring) footer {
     display: none;
   }
 }
 @media (max-width: 355px) {
   #choices strong, #coverage {
     font-size: 12px;
+  }
+}
+
+/* Ruler */
+#rulerPanel {
+  scroll-padding-top: 48px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#rulerPanel .planHead {
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  background: #06101e;
+  z-index: 1;
+}
+#clearSketch {
+  padding: 0 7px;
+  font-size: 13px;
+}
+#rulerHint, #rulerStatus, #savedSketches {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #b6cbe2;
+}
+#rulerStops, #savedSketches {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(25dvh, 220px);
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#rulerStops:not(:empty) {
+  counter-reset: stop;
+  margin: 10px 0 5px;
+}
+#rulerStops li {
+  position: relative;
+  padding: 8px 0 8px 32px;
+  counter-increment: stop;
+  line-height: 20px;
+}
+#rulerStops li:before {
+  content: counter(stop);
+  position: absolute;
+  left: 0;
+  top: 7px;
+  text-align: center;
+  font: 600 12px/22px system-ui;
+  color: #d7edff;
+  background: #20344c;
+  width: 22px;
+  border-radius: 50%;
+}
+#rulerPanel summary {
+  cursor: pointer;
+}
+#rulerPanel summary:hover {
+  color: var(--gold);
+}
+#rulerStops summary::marker, #library summary::marker {
+  font-size: 11px;
+  color: var(--muted);
+}
+#rulerStops summary span, #sketchCount {
+  float: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  margin-left: 6px;
+}
+#rulerStops p {
+  font-size: 12px;
+  color: #a7c0d8;
+  margin-top: 5px;
+}
+#rulerTotal, #palette, #saveSketch, #savedSketches li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#rulerTotal {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: #bdd2e9;
+}
+#rulerTotal strong {
+  color: var(--gold);
+  font-size: 17px;
+}
+#rulerOutside.outside:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  border-top: 2px dashed;
+  margin-right: 7px;
+}
+#palette {
+  margin: 12px 0;
+  gap: 0;
+}
+#palette button, #palette label {
+  height: 36px;
+  min-width: 0;
+  width: 12.5%;
+  justify-content: center;
+}
+#palette button:before, #palette label:before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  background: var(--swatch);
+  border-radius: 50%;
+}
+#palette button[aria-pressed='true']:before, #palette label:focus-within:before,
+#palette:not(:has([aria-pressed='true'])) label:before {
+  outline: 1.5px solid white;
+  outline-offset: 3px;
+}
+#palette label {
+  position: relative;
+}
+#palette:not(:has([aria-pressed='true'])) label:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--custom);
+}
+#palette label:before {
+  background: conic-gradient(#ff739b, #ffdb77, #67edbb, #6cc4ff, #ac86ff, #ff739b);
+}
+#lineColor {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+}
+#saveSketch input {
+  height: 39px;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #122033;
+}
+#saveSketch input:focus {
+  outline: 1px solid var(--gold);
+}
+#saveSketch button {
+  min-width: max-content;
+  height: 39px;
+  padding: 0 12px;
+  color: var(--gold);
+  background: #ffcf8014;
+  border: 1px solid #ffcf8044;
+  font-size: 13px;
+  font-weight: 550;
+}
+#saveSketch #copyLine {
+  padding: 0 8px;
+}
+#saveSketch button:hover:not(:disabled) {
+  background: #ffcf8030;
+}
+#rulerStatus:not(:empty) {
+  margin-top: 8px;
+  color: var(--gold);
+}
+#library {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+#library > summary {
+  font-weight: 550;
+  padding: 13px 0 2px;
+}
+#savedSketches {
+  margin-top: 8px;
+}
+#savedSketches button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+  color: #eef6ff;
+  padding: 0 6px;
+}
+#savedSketches button:first-child:before {
+  content: '';
+  background: var(--swatch);
+  border: 1px solid #ffffff50;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+#savedSketches span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#savedSketches button + button {
+  color: #fda895;
+  padding: 0 8px;
+  font-size: 12px;
+}
+@media (max-width: 520px), (min-width: 781px) and (max-width: 935px) {
+  #plan i, #measure i {
+    display: none;
+  }
+  #finder {
+    gap: 5px;
+  }
+  #plan, #measure {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 780px) {
+  #rulerPanel {
+    top: calc(120px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 132px);
+  }
+  #saveSketch input {
+    font-size: 16px;
+  }
+  #saveSketch input::placeholder {
+    font-size: 13px;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait), (max-width: 560px) {
+  #rulerPanel {
+    top: auto;
+    max-height: 50dvh;
+  }
+  .measuring #tools {
+    top: 125px;
+    transform: none;
+  }
+  #palette {
+    margin: 5px 0;
+  }
+  #rulerStops {
+    max-height: 13dvh;
+  }
+  #rulerStops li {
+    padding-block: 5px;
+  }
+  #rulerStops li:before {
+    top: 4px;
+  }
+  #rulerTotal, #library > summary {
+    padding-top: 8px;
+  }
+  #library {
+    margin-top: 9px;
   }
 }
 </style>
@@ -1128,6 +1390,7 @@ dialog a {
  <div id="finder">
   <div class="glass field"><i data-icon="search"></i><input id="query" aria-label="Поиск по карте" placeholder="Поиск планеты или системы" autocomplete="off" spellcheck="false"><kbd>/</kbd><button id="clear" title="Очистить" data-icon="close" hidden></button></div>
   <button class="glass" id="plan" aria-expanded="false" aria-controls="planner"><i data-icon="route"></i>Маршрут</button>
+  <button class="glass" id="measure" aria-expanded="false" aria-controls="rulerPanel"><i data-icon="ruler"></i>Линейка</button>
   <div id="results" class="glass popup" hidden></div>
  </div>
  <div class="options">
@@ -1161,6 +1424,31 @@ dialog a {
   </div>
  </div>
  <p class="estimate">Оценка по карте · 1 квадрат ≈ 1 533 пк</p>
+</section>
+<section id="rulerPanel" class="glass" aria-labelledby="rulerTitle" hidden>
+ <div class="planHead">
+  <h2 id="rulerTitle">Линейка</h2>
+  <button id="fitSketch" data-icon="fit" title="Показать весь путь"></button>
+  <button id="undoStop" data-icon="undo" title="Убрать последнюю точку"></button>
+  <button id="clearSketch" title="Очистить линию на карте">Очистить</button>
+  <button id="endRuler" data-icon="close" title="Закрыть линейку"></button>
+ </div>
+ <p id="rulerHint"></p>
+ <ol id="rulerStops" aria-label="Остановки"></ol>
+ <div id="rulerTotal" hidden><strong id="rulerLength"></strong><span id="rulerOutside"></span></div>
+ <div id="palette" role="group" aria-label="Цвет линии">
+  <label title="Свой цвет"><input type="color" id="lineColor" aria-label="Свой цвет линии"></label>
+ </div>
+ <form id="saveSketch">
+  <input id="sketchName" placeholder="Название маршрута" maxlength="80" aria-label="Название маршрута" autocomplete="off">
+  <button id="saveLine">Сохранить</button>
+  <button type="button" id="copyLine" title="Сохранить как новый маршрут" data-icon="copy" hidden></button>
+ </form>
+ <p id="rulerStatus" role="status"></p>
+ <details id="library">
+  <summary>Мои маршруты <span id="sketchCount"></span></summary>
+  <ul id="savedSketches"></ul>
+ </details>
 </section>
 <div id="tools">
  <div class="glass zoom"><button id="plus" data-icon="plus" title="Приблизить (+)"></button><output id="scale"></output><button id="minus" data-icon="minus" title="Отдалить (−)"></button></div>
@@ -1196,6 +1484,8 @@ dialog a {
  <p>Потяните карту мышью или пальцем. Колесо и жест двумя пальцами меняют масштаб. Для поворота и наклона в 3D потяните правой кнопкой мыши или с зажатым Shift. На сенсорном экране поворачивайте и перемещайте два пальца.</p>
  <p>Наведите курсор на объект для краткой справки. Нажмите на планету, спутник или подпись, чтобы закрепить карточку. Из неё можно открыть Вукипедию. Карточка закрывается крестиком, нажатием вне неё или клавишей Esc. У остальных объектов нажатие сразу открывает статью. Поиск по имени или квадрату, например K-9, перемещает камеру. В легенде можно выделить один из пяти главных маршрутов. Остальные доступны через поиск или золотые ромбы на карте.</p>
  <p>В режиме «Маршрут» укажите две планеты или спутника через поиск в панели или нажатием на карту. Выберите вариант, чтобы увидеть его целиком. Сплошная линия идёт по гиперпутям, пунктир показывает участки вне сети. При выборе маршрута каждый парсек вне сети получает вчетверо больший вес. Длины указаны без весов. Прямой перелёт условный.</p>
+ <p>В режиме «Линейка» выбирайте по очереди планеты и спутники на карте или через верхний поиск. Между остановками строится кратчайший путь по сети. Пунктир показывает подлёт к ближайшему доступному участку. Стрелки указывают направление. Нажмите на остановку в списке, чтобы посмотреть гиперпути и промежуточные миры.</p>
+ <p>Выберите цвет, введите название и нажмите «Сохранить». Маршруты доступны в этом браузере в разделе «Мои маршруты». «Очистить» убирает линию с карты и позволяет начать новую. Удалить сохранённый маршрут можно отдельно в списке.</p>
  <p>По <a href="https://www.starwars.com/star-wars-galaxy-map" target="_blank" rel="noopener">The Essential Atlas</a> сторона квадрата равна 5 000 световых лет. Расстояния оценены по плоской карте без учёта высот и препятствий.</p>
  <p><kbd>/</kbd> Поиск　 <kbd>0</kbd> Сброс　 <kbd>F</kbd> Вся карта　 <kbd>Esc</kbd> Закрыть</p>
  <h2>Данные карты</h2><p id="counts"></p>
@@ -1635,6 +1925,34 @@ function writeSketch(storage, id, sketch) {
   return items
 }
 
+// Lay out arrows in screen pixels so tilt and zoom affect their direction
+// and spacing along the line, without making the arrowheads grow or shrink.
+function rulerArrows(projected, width, height) {
+  const segments = [], arrows = []
+  let total = 0
+  for (let i = 1; i < projected.length; i++) {
+    const [x, y] = projected[i - 1]
+    const dx = projected[i][0] - x, dy = projected[i][1] - y, length = Math.hypot(dx, dy)
+    if (!length) continue
+    segments.push({ x, y, dx, dy, length })
+    total += length
+  }
+  if (!total) return arrows
+  const step = total / Math.max(1, Math.round(total / 82))
+  // Offset from the midpoint to separate the two directions of a return trip.
+  let next = step * (total < 55 ? 0.5 : 0.64)
+  for (const { x, y, dx, dy, length } of segments) {
+    while (next < length) {
+      const ax = x + dx * next / length, ay = y + dy * next / length
+      if (ax >= -10 && ax <= width + 10 && ay >= -10 && ay <= height + 10)
+        arrows.push([ax, ay, Math.atan2(dy, dx)])
+      next += step
+    }
+    next -= length
+  }
+  return arrows
+}
+
 // Orthographic ray/sphere intersections with a seeded surface, limb and diffuse light.
 const palettes = [
   [
@@ -1845,6 +2163,7 @@ let width,
   labels = [],
   pending = 0
 const flight = { open: false, stops: [null, null], route: null }
+const ruler = { open: false, stops: [], hops: [], id: null, color: '#5df5bd' }
 const enabled = {
   allNames: false,
   grid: true,
@@ -1871,7 +2190,8 @@ const typeColor = {
 function resize() {
   width = innerWidth
   height = innerHeight
-  $('query').placeholder = width < 380 ? 'Поиск по карте' : 'Поиск планеты или системы'
+  $('query').placeholder = width <= 460 ? 'Поиск' :
+    width <= 580 || (width > 780 && width <= 1260) ? 'Поиск по карте' : 'Поиск планеты или системы'
   ratio = Math.min(devicePixelRatio || 1, 2)
   canvas.width = width * ratio
   canvas.height = height * ratio
@@ -2008,7 +2328,7 @@ function drawRoutes() {
       active = i === -1
     if (!active && !(color ? enabled.main : enabled.minor)) continue
     const size = clamp(cam.zoom ** 0.23, 0.7, 2.4)
-    ctx.globalAlpha = (selected || flight.route) && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
+    ctx.globalAlpha = (selected || flight.route || (ruler.open && ruler.hops.length)) && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
     ctx.beginPath()
     for (const [x, y] of vertices) ctx.lineTo(...cam.screen(x, y))
     const tone = color || (active ? '#fff5b4' : '#80cfff')
@@ -2072,23 +2392,78 @@ function drawFlight() {
   }
   ctx.restore()
 }
-function drawStops() {
+function drawRuler() {
+  const { color, hops } = ruler
+  const rgb = parseInt(color.slice(1), 16)
+  const light = (rgb >> 16) * 0.299 + ((rgb >> 8) & 255) * 0.587 + (rgb & 255) * 0.114
+  const outline = light < 95 ? '#def3ff' : '#030c19'
+  const arrows = []
+  ctx.save()
+  ctx.lineCap = ctx.lineJoin = 'round'
+  for (const hop of hops) {
+    const projected = []
+    for (const { name, vertices } of hop.legs) {
+      ctx.beginPath()
+      for (const p of vertices) {
+        const xy = cam.screen(p.x, p.y)
+        ctx.lineTo(...xy)
+        projected.push(xy)
+      }
+      ctx.setLineDash(name === null ? [6, 8] : [])
+      ctx.lineWidth = 6.5
+      ctx.strokeStyle = outline
+      ctx.stroke()
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = color
+      ctx.stroke()
+    }
+    for (const arrow of rulerArrows(projected, width, height)) arrows.push(arrow)
+  }
+  ctx.setLineDash([])
+  ctx.strokeStyle = outline
+  ctx.lineWidth = 2
+  ctx.fillStyle = color
+  for (const [x, y, angle] of arrows) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(angle)
+    ctx.beginPath()
+    ctx.moveTo(9, 0)
+    ctx.lineTo(-7, -7)
+    ctx.lineTo(-4, 0)
+    ctx.lineTo(-7, 7)
+    ctx.closePath()
+    ctx.stroke()
+    ctx.fill()
+    ctx.restore()
+  }
+  ctx.restore()
+  drawStops(ruler.stops, light < 95 ? '#def3ff' : color)
+}
+function drawStops(stops, lineColor) {
   ctx.save()
   ctx.font = 'bold 13px system-ui'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  for (const [i, p] of flight.stops.entries()) {
-    if (!p) continue
+  const badges = new Map()
+  if (lineColor) {
+    for (const [i, p] of stops.entries())
+      badges.set(p, badges.has(p) ? badges.get(p) + '/' + (i + 1) : String(i + 1))
+  }
+  for (const [i, p] of stops.entries()) {
+    if (!p || (lineColor && !badges.has(p))) continue
+    const label = lineColor ? badges.get(p) : i ? 'Б' : 'А'
+    badges.delete(p)
     const [x, y] = cam.screen(p.x, p.y)
     if (x < -15 || x > width + 15 || y < -40 || y > height + 40) continue
-    const color = i ? '#ffcf80' : '#64f3ff'
+    const color = lineColor || (i ? '#ffcf80' : '#64f3ff')
     circle(x, y, 13)
     ctx.fillStyle = '#051324'
     ctx.fill()
     ctx.lineWidth = 2
     ctx.strokeStyle = ctx.fillStyle = color
     ctx.stroke()
-    ctx.fillText(i ? 'Б' : 'А', x, y)
+    ctx.fillText(label, x, y, 21)
     const cx = clamp(x, ctx.measureText(p.name).width / 2 + 5, width - ctx.measureText(p.name).width / 2 - 5)
     ctx.lineWidth = 5
     ctx.strokeStyle = '#020814'
@@ -2172,8 +2547,9 @@ function markers() {
   }
   // Never move markers for decluttering. Suppress only colliding text.
   const blocked = []
-  if (flight.open) {
-    for (const p of flight.stops) {
+  const stops = ruler.open ? ruler.stops : flight.open ? flight.stops : null
+  if (stops) {
+    for (const p of stops) {
       if (!p) continue
       const [x, y] = cam.screen(p.x, p.y)
       const half = p.name.length * 4 + 8
@@ -2181,7 +2557,7 @@ function markers() {
     }
   }
   for (const { p, x, y, r, major } of visible) {
-    if (flight.open && flight.stops.includes(p)) continue
+    if (stops?.includes(p)) continue
     const on = p === pinned
     const forceName = enabled.allNames && p.cat === 1
     if (
@@ -2243,10 +2619,11 @@ function markers() {
   }
 }
 function hit(x, y, touch = false) {
+  const picking = flight.open || ruler.open
   let best = null,
     dist = Infinity
   for (const v of visible) {
-    if (flight.open && v.p.cat !== 1 && v.p.cat !== 2) continue
+    if (picking && v.p.cat !== 1 && v.p.cat !== 2) continue
     const r = Math.hypot(v.x - x, v.y - y)
     if (r < Math.max(touch ? 13 : 6, v.r + 3) && r - v.r * 0.25 < dist) {
       best = v
@@ -2254,7 +2631,7 @@ function hit(x, y, touch = false) {
     }
   }
   const label = labels.find((b) =>
-    (!flight.open || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
+    (!picking || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
   // A small dot behind a visible label should not steal clicks on its text.
   if (label && (label.p === hover || !best || dist > 3 || (!enabled.allNames && best.r <= 4)))
     return label.p
@@ -2267,11 +2644,12 @@ function render() {
   background()
   if (enabled.grid) gridLines()
   drawRoutes()
-  ctx.globalAlpha = flight.route ? 0.55 : 1
+  ctx.globalAlpha = flight.route || (ruler.open && ruler.hops.length) ? 0.55 : 1
   markers()
   ctx.globalAlpha = 1
   if (flight.route) drawFlight()
-  if (flight.open) drawStops()
+  if (flight.open) drawStops(flight.stops)
+  if (ruler.open) drawRuler()
   $('scale').textContent = Math.round(cam.zoom * 100) + '%'
   $('needle').setAttribute('transform', 'rotate(' + (cam.angle * 360) / tau + ' 40 40)')
   $('flat').classList.toggle('active', cam.tilt === 0)
@@ -2285,6 +2663,9 @@ function render() {
 }
 
 const icons = {
+  ruler: 'M2 16 16 2l6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3',
+  undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
+  copy: 'M8 8h13v13H8zM15 5V3H3v12h2',
   route: 'M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 18a3 3 0 1 1 6 0 3 3 0 1 1-6 0M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10',
   swap: 'M6 20V4m-4 4 4-4 4 4M18 4v16m-4-4 4 4 4-4',
   reset: 'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',
@@ -2391,7 +2772,7 @@ function pointAt(p, x, y, pin = false) {
     $('cell').textContent = p.cell
     $('description').textContent = p.description
     $('article').href = p.link
-    $('tipHint').textContent = flight.open ? 'Нажмите для выбора точки' :
+    $('tipHint').textContent = ruler.open ? 'Добавить остановку' : flight.open ? 'Нажмите для выбора точки' :
       p.cat === 1 || p.cat === 2 ? 'Нажмите для подробностей' : 'Открыть в Вукипедии ↗'
     if (held) showResidents(p.cat === 1 || p.cat === 2 ? inhabitants[p.name] : null)
     $('details').scrollTop = 0
@@ -2413,7 +2794,8 @@ function closeTip() {
 }
 $('closeTip').onclick = closeTip
 function activatePoint(p, x, y) {
-  if (flight.open) pickStop(p)
+  if (ruler.open) addRulerStop(p)
+  else if (flight.open) pickStop(p)
   else if (p.cat === 1 || p.cat === 2) pointAt(p, x, y, true)
   else window.open(p.link, '_blank', 'noopener,noreferrer')
 }
@@ -2548,7 +2930,7 @@ function search() {
   document.querySelector('.field kbd').hidden = !!input.value
   if (!q) return
   results.scrollTop = 0
-  const hits = searchPoints(q)
+  const hits = searchPoints(q, ruler.open ? destinations : points)
   if (!hits.length) {
     const el = document.createElement('p')
     el.textContent = 'Объекты не найдены'
@@ -2562,11 +2944,12 @@ function search() {
     b.title = kinds[p.cat]
     b.className = results.childElementCount ? '' : 'selected'
     b.onclick = () => {
-      if (flight.open && destinations.includes(p)) {
+      if ((flight.open || ruler.open) && destinations.includes(p)) {
         input.value = ''
         search()
         input.blur()
-        pickStop(p)
+        if (ruler.open) addRulerStop(p, true)
+        else pickStop(p)
         return
       }
       focusPoint = p
@@ -2739,6 +3122,7 @@ document.addEventListener('keydown', (e) => {
     else input.focus()
   }
   if (e.key === 'Escape') {
+    if (ruler.open && settings.hidden) setRuler(false)
     if (flight.open && settings.hidden) setPlanner(false)
     results.hidden = true
     showSettings(false)
@@ -2778,6 +3162,7 @@ const formatPc = (value) => Math.round(value).toLocaleString('ru-RU') + ' пк'
 let editing = 0, matchIndex = 0
 
 function setPlanner(open) {
+  if (open && ruler.open) setRuler(false)
   flight.open = open
   planner.hidden = !open
   document.body.classList.toggle('planning', open)
@@ -2874,19 +3259,24 @@ function showFlight(route, active) {
 
 // Fit the entire polyline into the area left free by the panel and controls.
 function frameFlight() {
-  const panel = planner.getBoundingClientRect()
+  frameRoute(planner, flight.route.legs)
+}
+function frameRoute(element, legs) {
+  const panel = element.getBoundingClientRect()
   const bottomPanel = panel.width > width / 2
   const left = bottomPanel ? 40 : panel.right + 55
   const right = width - (bottomPanel ? 68 : 100)
-  const top = bottomPanel ? 95 : 112
-  const bottom = bottomPanel ? panel.top - 44 : height - 78
-  const vertices = flight.route.legs.flatMap((leg) => leg.vertices)
+  const top = element === rulerPanel && width <= 780 ? 148 : bottomPanel ? 95 : 112
+  // Leave room for expanding stop details and save feedback on small screens.
+  const panelTop = element === rulerPanel ? Math.min(panel.top, height / 2 - 10) : panel.top
+  const bottom = bottomPanel ? panelTop - 44 : height - 78
+  const vertices = legs.flatMap((leg) => leg.vertices)
   const xs = vertices.map((p) => p.x), ys = vertices.map((p) => p.y)
   const x = Math.min(...xs), y = Math.min(...ys)
   const dx = Math.max(...xs) - x, dy = Math.max(...ys) - y
   const fit = Math.min((right - left) / dx, (bottom - top) / dy) / cam.base
   const closePair = 110 / (Math.hypot(dx, dy) * cam.base)
-  const zoom = clamp(fit, 0.05, clamp(closePair, 16, 72))
+  const zoom = dx || dy ? clamp(fit, 0.05, clamp(closePair, 16, 72)) : 3
   const scale = cam.base * zoom
   fly({
     x: x + dx / 2 + (cam.cx - (left + right) / 2) / scale,
@@ -2953,5 +3343,245 @@ for (const [i, field] of fields.entries()) {
 document.addEventListener('pointerdown', (event) => {
   if (!matches.hidden && !planner.contains(event.target)) updatePlan()
 })
+
+const rulerPanel = $('rulerPanel'), sketchName = $('sketchName')
+const rulerSwatches = {
+  '#5df5bd': 'Мятный', '#64dfff': 'Голубой', '#b69bff': 'Сиреневый',
+  '#ff84ca': 'Розовый', '#ff796d': 'Коралловый', '#ffce67': 'Золотой', '#ffffff': 'Белый',
+}
+const worldsByPosition = new Map(destinations.map((p) => [p.x + ',' + p.y, p.name]))
+let savedSketches = []
+
+function setRuler(open) {
+  if (open && flight.open) setPlanner(false)
+  ruler.open = open
+  rulerPanel.hidden = !open
+  document.body.classList.toggle('measuring', open)
+  $('measure').setAttribute('aria-expanded', open)
+  pointAt(null)
+  results.hidden = true
+  input.value = ''
+  search()
+  if (open) {
+    focusPoint = null
+    selectRoute('')
+    refreshSketch()
+    try {
+      showLibrary(readSketches(localStorage))
+    } catch {
+      $('rulerStatus').textContent = 'Хранилище недоступно. Можно строить путь без сохранения.'
+    }
+  } else canvas.focus()
+  draw()
+}
+$('measure').onclick = () => setRuler(!ruler.open)
+$('endRuler').onclick = () => setRuler(false)
+
+function fitSketch() {
+  const legs = ruler.hops.flatMap((hop) => hop.legs)
+  if (ruler.stops.length) frameRoute(rulerPanel, legs.length ? legs : [{ vertices: ruler.stops }])
+}
+$('fitSketch').onclick = fitSketch
+$('undoStop').onclick = () => {
+  ruler.stops.pop()
+  ruler.hops.pop()
+  if (!ruler.stops.length) ruler.id = null
+  refreshSketch()
+}
+$('clearSketch').onclick = () => {
+  ruler.stops = []
+  ruler.hops = []
+  ruler.id = null
+  sketchName.value = ''
+  refreshSketch()
+}
+function addRulerStop(p, fit = false) {
+  if (!destinations.includes(p)) return
+  const last = ruler.stops.at(-1)
+  if (last) {
+    if (last === p) {
+      $('rulerStatus').textContent = 'Выберите другую точку для продолжения.'
+      return
+    }
+    const hop = rulerPassage(last, p)
+    if (!hop) {
+      $('rulerStatus').textContent = 'Между этими точками нет связного гиперпути.'
+      return
+    }
+    ruler.hops.push(hop)
+  }
+  ruler.stops.push(p)
+  refreshSketch()
+  // At overview zoom both badges can cover the entire first hop.
+  if (!fit && ruler.stops.length === 2) {
+    const [x, y] = cam.screen(last.x, last.y), [u, v] = cam.screen(p.x, p.y)
+    fit = Math.hypot(x - u, y - v) < 46
+  }
+  if (fit) fitSketch()
+}
+
+// Expand a stop to see the actual corridor and the worlds passed on the way.
+function stopDetails(hop, from, to) {
+  const details = document.createElement('details'), summary = document.createElement('summary')
+  const distance = document.createElement('span'), lanes = document.createElement('p')
+  distance.textContent = formatPc(hop.distance)
+  summary.append(distance, to.name)
+  lanes.textContent = hop.legs.map(({ name }) => name === null ? 'Вне сети' : name || 'Ответвление').join(' → ')
+  details.append(summary, lanes)
+  const via = new Set()
+  for (const leg of hop.legs) {
+    for (const { x, y } of leg.vertices) {
+      const name = worldsByPosition.get(x + ',' + y)
+      if (name && name !== from.name && name !== to.name) via.add(name)
+    }
+  }
+  if (via.size) {
+    const worlds = document.createElement('p')
+    worlds.textContent = 'Через ' + [...via].join(' → ')
+    details.append(worlds)
+  }
+  return details
+}
+
+function refreshSketch(message = '') {
+  const { stops, hops, id } = ruler
+  const list = $('rulerStops')
+  list.replaceChildren()
+  let length = 0, outside = 0
+  for (const [i, p] of stops.entries()) {
+    const row = document.createElement('li')
+    if (!i) row.textContent = p.name
+    else {
+      const hop = hops[i - 1]
+      length += hop.distance
+      outside += hop.offLane
+      row.append(stopDetails(hop, stops[i - 1], p))
+    }
+    list.append(row)
+  }
+  list.scrollTop = list.scrollHeight
+  $('rulerHint').textContent = !stops.length ? 'Выберите начальную планету на карте или через поиск вверху.' :
+    !hops.length ? 'Теперь выберите следующую планету или спутник.' : 'Добавляйте точки на карте или через поиск.'
+  $('rulerTotal').hidden = !hops.length
+  $('rulerLength').textContent = '≈ ' + formatPc(length)
+  $('rulerOutside').textContent = outside ? 'Вне сети ' + formatPc(outside) : 'По гиперпутям'
+  $('rulerOutside').classList.toggle('outside', !!outside)
+  $('undoStop').disabled = $('fitSketch').disabled = !stops.length
+  $('clearSketch').disabled = !stops.length && !sketchName.value
+  $('saveLine').disabled = $('copyLine').disabled = !hops.length
+  $('saveLine').textContent = id ? 'Обновить' : 'Сохранить'
+  $('copyLine').hidden = !id
+  $('rulerStatus').textContent = message
+  draw()
+}
+
+function useLineColor(color) {
+  ruler.color = color
+  $('lineColor').value = color
+  $('palette').style.setProperty('--custom', color)
+  for (const button of $('palette').querySelectorAll('button'))
+    button.setAttribute('aria-pressed', button.dataset.color === color)
+  $('rulerStatus').textContent = ''
+  draw()
+}
+for (const [color, title] of Object.entries(rulerSwatches)) {
+  const button = document.createElement('button')
+  button.title = title
+  button.setAttribute('aria-label', title)
+  button.dataset.color = color
+  button.style.setProperty('--swatch', color)
+  button.onclick = () => useLineColor(color)
+  $('palette').insertBefore(button, $('palette').lastElementChild)
+}
+$('lineColor').oninput = (e) => useLineColor(e.target.value)
+useLineColor(ruler.color)
+
+function openSketch(item) {
+  const stops = item.stops.map((id) => byId.get(id))
+  const hops = stops.slice(1).map((p, i) => rulerPassage(stops[i], p))
+  if (hops.some((hop) => !hop)) {
+    $('rulerStatus').textContent = 'Этот путь больше недоступен на карте.'
+    return
+  }
+  Object.assign(ruler, { id: item.id, stops, hops })
+  sketchName.value = item.name
+  useLineColor(item.color)
+  $('library').open = false
+  rulerPanel.scrollTop = 0
+  refreshSketch()
+  fitSketch()
+}
+function deleteSketch(item) {
+  if (!confirm('Удалить маршрут «' + item.name + '» из этого браузера?')) return
+  try {
+    showLibrary(writeSketch(localStorage, item.id, null))
+  } catch {
+    $('rulerStatus').textContent = 'Не удалось удалить маршрут из хранилища.'
+    return
+  }
+  if (ruler.id === item.id) ruler.id = null
+  refreshSketch('Маршрут удалён из списка.')
+}
+
+$('library').ontoggle = () => {
+  if ($('library').open) $('library').scrollIntoView({ block: 'nearest' })
+}
+function showLibrary(items) {
+  savedSketches = items
+  $('sketchCount').textContent = items.length
+  const list = $('savedSketches')
+  list.replaceChildren()
+  if (!items.length) list.textContent = 'Здесь появятся маршруты, сохранённые в этом браузере.'
+  for (const item of items) {
+    const row = document.createElement('li'), open = document.createElement('button')
+    const remove = document.createElement('button'), title = document.createElement('span')
+    open.style.setProperty('--swatch', item.color)
+    title.textContent = item.name
+    open.append(title)
+    open.title = item.stops.map((id) => byId.get(id).name).join(' → ')
+    open.onclick = () => openSketch(item)
+    remove.textContent = 'Удалить'
+    remove.setAttribute('aria-label', 'Удалить маршрут «' + item.name + '»')
+    remove.onclick = () => deleteSketch(item)
+    row.append(open, remove)
+    list.append(row)
+  }
+}
+
+function saveSketch(copy) {
+  if (!ruler.hops.length) return
+  let name = sketchName.value.trim()
+  if (!name) {
+    $('rulerStatus').textContent = 'Введите название маршрута.'
+    sketchName.focus()
+    return
+  }
+  const id = copy || !ruler.id ? crypto.getRandomValues(new Uint32Array(4)).join('-') : ruler.id
+  if (copy && savedSketches.some((s) => s.id === ruler.id && s.name === name))
+    name = name.slice(0, 72) + ' (копия)'
+  const item = { id, name, color: ruler.color, stops: ruler.stops.map((p) => p.id) }
+  try {
+    showLibrary(writeSketch(localStorage, id, item))
+  } catch {
+    $('rulerStatus').textContent = 'Не удалось сохранить. Проверьте доступ и свободное место в браузере.'
+    return
+  }
+  sketchName.blur()
+  sketchName.value = name
+  ruler.id = id
+  refreshSketch('Сохранено в этом браузере.')
+}
+$('saveSketch').onsubmit = (e) => {
+  e.preventDefault()
+  saveSketch(false)
+}
+$('copyLine').onclick = () => saveSketch(true)
+sketchName.oninput = () => {
+  $('rulerStatus').textContent = ''
+  $('clearSketch').disabled = !ruler.stops.length && !sketchName.value
+}
+sketchName.onkeydown = (e) => {
+  if (e.key === 'Escape') sketchName.blur()
+}
 </script>
 </body></html>

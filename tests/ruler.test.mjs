@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 
 const read = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
-const { points, parsecs, network, rulerPassage, rulerKey, readSketches, writeSketch } = runInNewContext(
+const { points, parsecs, network, rulerPassage, rulerArrows, rulerKey, readSketches, writeSketch } = runInNewContext(
   ['model', 'routing', 'ruler'].map((name) => read('src/' + name + '.js')).join('\n') +
-    '\n;({points,parsecs,network,rulerPassage,rulerKey,readSketches,writeSketch})',
+    '\n;({points,parsecs,network,rulerPassage,rulerArrows,rulerKey,readSketches,writeSketch})',
   { source: JSON.parse(read('data/map.json')), lanes: JSON.parse(read('data/routes.json')) },
 )
 const planet = (name) => points.find((p) => p.name === name && p.cat === 1)
@@ -89,4 +89,48 @@ test('Skip obsolete or malformed entries and surface storage failures', () => {
   assert.throws(() => writeSketch(storage, 'one', sketch))
   assert.equal(storage.getItem(rulerKey), 'invalid')
   assert.throws(() => writeSketch({ ...memory(), setItem() { throw Error('quota') } }, 'one', sketch), /quota/)
+})
+
+test('Arrowheads follow the projected polyline through turns and separate on return trips', () => {
+  const bend = [[0, 0], [82, 0], [82, 0], [82, 82]]
+  const forward = rulerArrows(bend, 100, 100)
+  assert.deepEqual(Array.from(forward, (arrow) => arrow[2]), [0, Math.PI / 2])
+  const back = rulerArrows(bend.reverse(), 100, 100)
+  assert.deepEqual(Array.from(back, (arrow) => arrow[2]), [-Math.PI / 2, Math.PI])
+  assert.notEqual(back[1][0], forward[0][0])
+  assert.equal(rulerArrows([[1, 1], [1, 1]], 100, 100).length, 0)
+  assert.equal(rulerArrows([[1, 1], [21, 1]], 100, 100).length, 1)
+  assert.equal(rulerArrows([[-100, 2], [-50, 2]], 100, 100).length, 0)
+})
+
+test('Planner keeps А and Б, ruler numbers repeat visits and draws arrows in both views', () => {
+  const text = [], angles = []
+  const noop = () => {}
+  const ctx = {
+    beginPath: noop, closePath: noop, save: noop, restore: noop, fill: noop, stroke: noop,
+    arc: noop, moveTo: noop, lineTo: noop, setLineDash: noop, translate: noop, strokeText: noop,
+    measureText: () => ({ width: 42 }), fillText: (value) => text.push(value),
+    rotate: (angle) => angles.push(angle),
+  }
+  const { drawStops, drawRuler, ruler, cam } = runInNewContext(
+    ['model', 'routing', 'ruler', 'render'].map((name) => read('src/' + name + '.js')).join('\n') +
+      '\nwidth = 1440; height = 900; cam.zoom = 0.6; ({drawStops,drawRuler,ruler,cam})',
+    {
+      source: JSON.parse(read('data/map.json')), lanes: JSON.parse(read('data/routes.json')),
+      disc: {}, reference: {}, document: { getElementById: () => ({ getContext: () => ctx, append: noop }) },
+    },
+  )
+  cam.update(1440, 900)
+  drawStops([start, end])
+  assert.deepEqual(text, ['А', start.name, 'Б', end.name])
+  ruler.stops = [start, end, start]
+  ruler.hops = [rulerPassage(start, end), rulerPassage(end, start)]
+  for (const tilt of [0, 0.96]) {
+    text.length = angles.length = 0
+    cam.tilt = tilt
+    cam.update(1440, 900)
+    drawRuler()
+    assert.deepEqual(text, ['1/3', start.name, '2', end.name])
+    assert.ok(angles.length >= 2 && angles.every(Number.isFinite))
+  }
 })

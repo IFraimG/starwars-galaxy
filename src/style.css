@@ -847,24 +847,24 @@ dialog a {
 #finder {
   display: flex;
   gap: 8px;
-  width: clamp(396px, 36vw, 540px);
+  width: clamp(454px, 44vw, 650px);
 }
 .field {
   flex: 1;
   min-width: 0;
 }
-#plan {
+:is(#plan, #measure) {
   height: 46px;
   padding: 0 14px;
   color: var(--gold);
   border-color: #ffcf8050;
   font-weight: 550;
 }
-#plan[aria-expanded='true'] {
+:is(#plan, #measure)[aria-expanded='true'] {
   color: var(--gold);
   background: #352b1e;
 }
-#planner {
+:is(#planner, #rulerPanel) {
   position: fixed;
   z-index: 2;
   left: var(--pad);
@@ -875,7 +875,7 @@ dialog a {
   padding: 4px 16px 13px;
   background: #06101ef5;
 }
-.planning #legend {
+:is(.planning, .measuring) #legend {
   display: none;
 }
 .planHead,
@@ -1014,9 +1014,9 @@ dialog a {
   color: var(--muted);
   border-top: 1px solid var(--line);
 }
-@media (min-width: 781px) and (max-width: 1040px) {
+@media (min-width: 781px) and (max-width: 1079px) {
   #finder {
-    width: 340px;
+    width: clamp(312px, 100vw - 476px, 445px);
   }
   #finder kbd, #layers span {
     display: none;
@@ -1024,7 +1024,7 @@ dialog a {
   #layers {
     padding: 0;
   }
-  #plan {
+  :is(#plan, #measure) {
     padding: 0 8px;
     gap: 6px;
   }
@@ -1036,7 +1036,7 @@ dialog a {
   #finder {
     width: 100%;
   }
-  #plan {
+  :is(#plan, #measure) {
     padding: 0 10px;
     height: 40px;
     font-size: 13px;
@@ -1045,10 +1045,10 @@ dialog a {
   #finder input::placeholder {
     font-size: 13px;
   }
-  .planning #finder, .planning footer, .planning #compass {
+  .planning #finder, :is(.planning, .measuring) footer, :is(.planning, .measuring) #compass {
     display: none;
   }
-  #planner {
+  :is(#planner, #rulerPanel) {
     top: 72px;
     max-height: calc(100dvh - 84px);
     width: min(342px, 45vw);
@@ -1059,7 +1059,7 @@ dialog a {
   }
 }
 @media (max-width: 690px) and (orientation: portrait), (max-width: 560px) {
-  #planner {
+  :is(#planner, #rulerPanel) {
     left: 10px;
     right: 10px;
     width: auto;
@@ -1071,7 +1071,7 @@ dialog a {
     top: 70px;
     transform: none;
   }
-  .planning #home, .planning #full, .planning #fit {
+  :is(.planning, .measuring) :is(#home, #full, #fit) {
     display: none;
   }
   #choices {
@@ -1092,16 +1092,278 @@ dialog a {
   }
 }
 @media (max-height: 550px) and (min-width: 561px) {
-  #planner {
+  :is(#planner, #rulerPanel) {
     top: 76px;
     max-height: calc(100dvh - 86px);
   }
-  .planning footer {
+  :is(.planning, .measuring) footer {
     display: none;
   }
 }
 @media (max-width: 355px) {
   #choices strong, #coverage {
     font-size: 12px;
+  }
+}
+
+/* Ruler */
+#rulerPanel {
+  scroll-padding-top: 48px;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#rulerPanel .planHead {
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  background: #06101e;
+  z-index: 1;
+}
+#clearSketch {
+  padding: 0 7px;
+  font-size: 13px;
+}
+#rulerHint, #rulerStatus, #savedSketches {
+  font-size: 13px;
+  line-height: 1.45;
+  color: #b6cbe2;
+}
+#rulerStops, #savedSketches {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: min(25dvh, 220px);
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#rulerStops:not(:empty) {
+  counter-reset: stop;
+  margin: 10px 0 5px;
+}
+#rulerStops li {
+  position: relative;
+  padding: 8px 0 8px 32px;
+  counter-increment: stop;
+  line-height: 20px;
+}
+#rulerStops li:before {
+  content: counter(stop);
+  position: absolute;
+  left: 0;
+  top: 7px;
+  text-align: center;
+  font: 600 12px/22px system-ui;
+  color: #d7edff;
+  background: #20344c;
+  width: 22px;
+  border-radius: 50%;
+}
+#rulerPanel summary {
+  cursor: pointer;
+}
+#rulerPanel summary:hover {
+  color: var(--gold);
+}
+#rulerStops summary::marker, #library summary::marker {
+  font-size: 11px;
+  color: var(--muted);
+}
+#rulerStops summary span, #sketchCount {
+  float: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  margin-left: 6px;
+}
+#rulerStops p {
+  font-size: 12px;
+  color: #a7c0d8;
+  margin-top: 5px;
+}
+#rulerTotal, #palette, #saveSketch, #savedSketches li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+#rulerTotal {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: #bdd2e9;
+}
+#rulerTotal strong {
+  color: var(--gold);
+  font-size: 17px;
+}
+#rulerOutside.outside:before {
+  content: '';
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  border-top: 2px dashed;
+  margin-right: 7px;
+}
+#palette {
+  margin: 12px 0;
+  gap: 0;
+}
+#palette button, #palette label {
+  height: 36px;
+  min-width: 0;
+  width: 12.5%;
+  justify-content: center;
+}
+#palette button:before, #palette label:before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  background: var(--swatch);
+  border-radius: 50%;
+}
+#palette button[aria-pressed='true']:before, #palette label:focus-within:before,
+#palette:not(:has([aria-pressed='true'])) label:before {
+  outline: 1.5px solid white;
+  outline-offset: 3px;
+}
+#palette label {
+  position: relative;
+}
+#palette:not(:has([aria-pressed='true'])) label:after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--custom);
+}
+#palette label:before {
+  background: conic-gradient(#ff739b, #ffdb77, #67edbb, #6cc4ff, #ac86ff, #ff739b);
+}
+#lineColor {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+}
+#saveSketch input {
+  height: 39px;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: #122033;
+}
+#saveSketch input:focus {
+  outline: 1px solid var(--gold);
+}
+#saveSketch button {
+  min-width: max-content;
+  height: 39px;
+  padding: 0 12px;
+  color: var(--gold);
+  background: #ffcf8014;
+  border: 1px solid #ffcf8044;
+  font-size: 13px;
+  font-weight: 550;
+}
+#saveSketch #copyLine {
+  padding: 0 8px;
+}
+#saveSketch button:hover:not(:disabled) {
+  background: #ffcf8030;
+}
+#rulerStatus:not(:empty) {
+  margin-top: 8px;
+  color: var(--gold);
+}
+#library {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+#library > summary {
+  font-weight: 550;
+  padding: 13px 0 2px;
+}
+#savedSketches {
+  margin-top: 8px;
+}
+#savedSketches button:first-child {
+  flex: 1;
+  min-width: 0;
+  justify-content: start;
+  color: #eef6ff;
+  padding: 0 6px;
+}
+#savedSketches button:first-child:before {
+  content: '';
+  background: var(--swatch);
+  border: 1px solid #ffffff50;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+#savedSketches span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#savedSketches button + button {
+  color: #fda895;
+  padding: 0 8px;
+  font-size: 12px;
+}
+@media (max-width: 520px), (min-width: 781px) and (max-width: 935px) {
+  #plan i, #measure i {
+    display: none;
+  }
+  #finder {
+    gap: 5px;
+  }
+  #plan, #measure {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 780px) {
+  #rulerPanel {
+    top: calc(120px + env(safe-area-inset-top));
+    max-height: calc(100dvh - 132px);
+  }
+  #saveSketch input {
+    font-size: 16px;
+  }
+  #saveSketch input::placeholder {
+    font-size: 13px;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait), (max-width: 560px) {
+  #rulerPanel {
+    top: auto;
+    max-height: 50dvh;
+  }
+  .measuring #tools {
+    top: 125px;
+    transform: none;
+  }
+  #palette {
+    margin: 5px 0;
+  }
+  #rulerStops {
+    max-height: 13dvh;
+  }
+  #rulerStops li {
+    padding-block: 5px;
+  }
+  #rulerStops li:before {
+    top: 4px;
+  }
+  #rulerTotal, #library > summary {
+    padding-top: 8px;
+  }
+  #library {
+    margin-top: 9px;
   }
 }
