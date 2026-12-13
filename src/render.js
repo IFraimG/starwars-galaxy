@@ -12,6 +12,7 @@ let width,
   labels = [],
   pending = 0
 const flight = { open: false, stops: [null, null], route: null }
+const ruler = { open: false, stops: [], hops: [], id: null, color: '#5df5bd' }
 const enabled = {
   allNames: false,
   grid: true,
@@ -38,7 +39,8 @@ const typeColor = {
 function resize() {
   width = innerWidth
   height = innerHeight
-  $('query').placeholder = width < 380 ? 'Поиск по карте' : 'Поиск планеты или системы'
+  $('query').placeholder = width <= 460 ? 'Поиск' :
+    width <= 580 || (width > 780 && width <= 1260) ? 'Поиск по карте' : 'Поиск планеты или системы'
   ratio = Math.min(devicePixelRatio || 1, 2)
   canvas.width = width * ratio
   canvas.height = height * ratio
@@ -175,7 +177,7 @@ function drawRoutes() {
       active = i === -1
     if (!active && !(color ? enabled.main : enabled.minor)) continue
     const size = clamp(cam.zoom ** 0.23, 0.7, 2.4)
-    ctx.globalAlpha = (selected || flight.route) && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
+    ctx.globalAlpha = (selected || flight.route || (ruler.open && ruler.hops.length)) && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
     ctx.beginPath()
     for (const [x, y] of vertices) ctx.lineTo(...cam.screen(x, y))
     const tone = color || (active ? '#fff5b4' : '#80cfff')
@@ -239,23 +241,78 @@ function drawFlight() {
   }
   ctx.restore()
 }
-function drawStops() {
+function drawRuler() {
+  const { color, hops } = ruler
+  const rgb = parseInt(color.slice(1), 16)
+  const light = (rgb >> 16) * 0.299 + ((rgb >> 8) & 255) * 0.587 + (rgb & 255) * 0.114
+  const outline = light < 95 ? '#def3ff' : '#030c19'
+  const arrows = []
+  ctx.save()
+  ctx.lineCap = ctx.lineJoin = 'round'
+  for (const hop of hops) {
+    const projected = []
+    for (const { name, vertices } of hop.legs) {
+      ctx.beginPath()
+      for (const p of vertices) {
+        const xy = cam.screen(p.x, p.y)
+        ctx.lineTo(...xy)
+        projected.push(xy)
+      }
+      ctx.setLineDash(name === null ? [6, 8] : [])
+      ctx.lineWidth = 6.5
+      ctx.strokeStyle = outline
+      ctx.stroke()
+      ctx.lineWidth = 3.5
+      ctx.strokeStyle = color
+      ctx.stroke()
+    }
+    for (const arrow of rulerArrows(projected, width, height)) arrows.push(arrow)
+  }
+  ctx.setLineDash([])
+  ctx.strokeStyle = outline
+  ctx.lineWidth = 2
+  ctx.fillStyle = color
+  for (const [x, y, angle] of arrows) {
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(angle)
+    ctx.beginPath()
+    ctx.moveTo(9, 0)
+    ctx.lineTo(-7, -7)
+    ctx.lineTo(-4, 0)
+    ctx.lineTo(-7, 7)
+    ctx.closePath()
+    ctx.stroke()
+    ctx.fill()
+    ctx.restore()
+  }
+  ctx.restore()
+  drawStops(ruler.stops, light < 95 ? '#def3ff' : color)
+}
+function drawStops(stops, lineColor) {
   ctx.save()
   ctx.font = 'bold 13px system-ui'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  for (const [i, p] of flight.stops.entries()) {
-    if (!p) continue
+  const badges = new Map()
+  if (lineColor) {
+    for (const [i, p] of stops.entries())
+      badges.set(p, badges.has(p) ? badges.get(p) + '/' + (i + 1) : String(i + 1))
+  }
+  for (const [i, p] of stops.entries()) {
+    if (!p || (lineColor && !badges.has(p))) continue
+    const label = lineColor ? badges.get(p) : i ? 'Б' : 'А'
+    badges.delete(p)
     const [x, y] = cam.screen(p.x, p.y)
     if (x < -15 || x > width + 15 || y < -40 || y > height + 40) continue
-    const color = i ? '#ffcf80' : '#64f3ff'
+    const color = lineColor || (i ? '#ffcf80' : '#64f3ff')
     circle(x, y, 13)
     ctx.fillStyle = '#051324'
     ctx.fill()
     ctx.lineWidth = 2
     ctx.strokeStyle = ctx.fillStyle = color
     ctx.stroke()
-    ctx.fillText(i ? 'Б' : 'А', x, y)
+    ctx.fillText(label, x, y, 21)
     const cx = clamp(x, ctx.measureText(p.name).width / 2 + 5, width - ctx.measureText(p.name).width / 2 - 5)
     ctx.lineWidth = 5
     ctx.strokeStyle = '#020814'
@@ -339,8 +396,9 @@ function markers() {
   }
   // Never move markers for decluttering. Suppress only colliding text.
   const blocked = []
-  if (flight.open) {
-    for (const p of flight.stops) {
+  const stops = ruler.open ? ruler.stops : flight.open ? flight.stops : null
+  if (stops) {
+    for (const p of stops) {
       if (!p) continue
       const [x, y] = cam.screen(p.x, p.y)
       const half = p.name.length * 4 + 8
@@ -348,7 +406,7 @@ function markers() {
     }
   }
   for (const { p, x, y, r, major } of visible) {
-    if (flight.open && flight.stops.includes(p)) continue
+    if (stops?.includes(p)) continue
     const on = p === pinned
     const forceName = enabled.allNames && p.cat === 1
     if (
@@ -410,10 +468,11 @@ function markers() {
   }
 }
 function hit(x, y, touch = false) {
+  const picking = flight.open || ruler.open
   let best = null,
     dist = Infinity
   for (const v of visible) {
-    if (flight.open && v.p.cat !== 1 && v.p.cat !== 2) continue
+    if (picking && v.p.cat !== 1 && v.p.cat !== 2) continue
     const r = Math.hypot(v.x - x, v.y - y)
     if (r < Math.max(touch ? 13 : 6, v.r + 3) && r - v.r * 0.25 < dist) {
       best = v
@@ -421,7 +480,7 @@ function hit(x, y, touch = false) {
     }
   }
   const label = labels.find((b) =>
-    (!flight.open || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
+    (!picking || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
   // A small dot behind a visible label should not steal clicks on its text.
   if (label && (label.p === hover || !best || dist > 3 || (!enabled.allNames && best.r <= 4)))
     return label.p
@@ -434,11 +493,12 @@ function render() {
   background()
   if (enabled.grid) gridLines()
   drawRoutes()
-  ctx.globalAlpha = flight.route ? 0.55 : 1
+  ctx.globalAlpha = flight.route || (ruler.open && ruler.hops.length) ? 0.55 : 1
   markers()
   ctx.globalAlpha = 1
   if (flight.route) drawFlight()
-  if (flight.open) drawStops()
+  if (flight.open) drawStops(flight.stops)
+  if (ruler.open) drawRuler()
   $('scale').textContent = Math.round(cam.zoom * 100) + '%'
   $('needle').setAttribute('transform', 'rotate(' + (cam.angle * 360) / tau + ' 40 40)')
   $('flat').classList.toggle('active', cam.tilt === 0)

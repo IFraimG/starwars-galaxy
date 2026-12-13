@@ -1,4 +1,7 @@
 const icons = {
+  ruler: 'M2 16 16 2l6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3',
+  undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
+  copy: 'M8 8h13v13H8zM15 5V3H3v12h2',
   route: 'M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 18a3 3 0 1 1 6 0 3 3 0 1 1-6 0M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10',
   swap: 'M6 20V4m-4 4 4-4 4 4M18 4v16m-4-4 4 4 4-4',
   reset: 'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',
@@ -105,7 +108,7 @@ function pointAt(p, x, y, pin = false) {
     $('cell').textContent = p.cell
     $('description').textContent = p.description
     $('article').href = p.link
-    $('tipHint').textContent = flight.open ? 'Нажмите для выбора точки' :
+    $('tipHint').textContent = ruler.open ? 'Добавить остановку' : flight.open ? 'Нажмите для выбора точки' :
       p.cat === 1 || p.cat === 2 ? 'Нажмите для подробностей' : 'Открыть в Вукипедии ↗'
     if (held) showResidents(p.cat === 1 || p.cat === 2 ? inhabitants[p.name] : null)
     $('details').scrollTop = 0
@@ -127,7 +130,8 @@ function closeTip() {
 }
 $('closeTip').onclick = closeTip
 function activatePoint(p, x, y) {
-  if (flight.open) pickStop(p)
+  if (ruler.open) addRulerStop(p)
+  else if (flight.open) pickStop(p)
   else if (p.cat === 1 || p.cat === 2) pointAt(p, x, y, true)
   else window.open(p.link, '_blank', 'noopener,noreferrer')
 }
@@ -262,7 +266,7 @@ function search() {
   document.querySelector('.field kbd').hidden = !!input.value
   if (!q) return
   results.scrollTop = 0
-  const hits = searchPoints(q)
+  const hits = searchPoints(q, ruler.open ? destinations : points)
   if (!hits.length) {
     const el = document.createElement('p')
     el.textContent = 'Объекты не найдены'
@@ -276,11 +280,12 @@ function search() {
     b.title = kinds[p.cat]
     b.className = results.childElementCount ? '' : 'selected'
     b.onclick = () => {
-      if (flight.open && destinations.includes(p)) {
+      if ((flight.open || ruler.open) && destinations.includes(p)) {
         input.value = ''
         search()
         input.blur()
-        pickStop(p)
+        if (ruler.open) addRulerStop(p, true)
+        else pickStop(p)
         return
       }
       focusPoint = p
@@ -453,6 +458,7 @@ document.addEventListener('keydown', (e) => {
     else input.focus()
   }
   if (e.key === 'Escape') {
+    if (ruler.open && settings.hidden) setRuler(false)
     if (flight.open && settings.hidden) setPlanner(false)
     results.hidden = true
     showSettings(false)
