@@ -1,4 +1,7 @@
 const icons = {
+  route: 'M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 18a3 3 0 1 1 6 0 3 3 0 1 1-6 0M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10',
+  swap: 'M6 20V4m-4 4 4-4 4 4M18 4v16m-4-4 4 4 4-4',
+  reset: 'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17h.01',
@@ -174,6 +177,14 @@ document.onfullscreenchange = () => {
   $('full').title = document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран'
 }
 let choice = 0
+function searchPoints(q, items = points) {
+  const cell = q.match(/^([e-v])[ -]?(\d{1,2})$/i)
+  const hits = items.filter((p) =>
+    cell ? p.cell === cell[1].toUpperCase() + '-' + Number(cell[2]) : p.search.includes(q),
+  )
+  hits.sort((a, b) => a.search.indexOf(q) - b.search.indexOf(q))
+  return hits
+}
 function search() {
   results.replaceChildren()
   choice = 0
@@ -183,11 +194,7 @@ function search() {
   document.querySelector('.field kbd').hidden = !!input.value
   if (!q) return
   results.scrollTop = 0
-  const cell = q.match(/^([e-v])[ -]?(\d{1,2})$/i)
-  const hits = points.filter((p) =>
-    cell ? p.cell === cell[1].toUpperCase() + '-' + Number(cell[2]) : p.search.includes(q),
-  )
-  hits.sort((a, b) => a.search.indexOf(q) - b.search.indexOf(q))
+  const hits = searchPoints(q)
   if (!hits.length) {
     const el = document.createElement('p')
     el.textContent = 'Объекты не найдены'
@@ -201,6 +208,13 @@ function search() {
     b.title = kinds[p.cat]
     b.className = results.childElementCount ? '' : 'selected'
     b.onclick = () => {
+      if (flight.open && destinations.includes(p)) {
+        input.value = ''
+        search()
+        input.blur()
+        pickStop(p)
+        return
+      }
       focusPoint = p
       enabled[p.cat] = filters[p.cat].checked = true
       selectRoute(p.cat === 7 ? p.name : '')
@@ -333,7 +347,8 @@ function release(e) {
   canvas.style.cursor = 'grab'
   if (click) {
     const p = target
-    if (p) window.open(p.link, '_blank', 'noopener,noreferrer')
+    if (flight.open && p) pickStop(p)
+    else if (p) window.open(p.link, '_blank', 'noopener,noreferrer')
     else {
       focusPoint = null
       selectRoute('')
@@ -363,12 +378,14 @@ canvas.addEventListener(
   { passive: false },
 )
 document.addEventListener('keydown', (e) => {
-  if ($('info').open || e.target === input || e.altKey || e.ctrlKey || e.metaKey) return
+  if ($('info').open || e.target.tagName === 'INPUT' || e.altKey || e.ctrlKey || e.metaKey) return
   if (e.key === '/') {
     e.preventDefault()
-    input.focus()
+    if (flight.open) fields[editing].focus()
+    else input.focus()
   }
   if (e.key === 'Escape') {
+    if (flight.open && settings.hidden) setPlanner(false)
     results.hidden = true
     showSettings(false)
     selectRoute('')

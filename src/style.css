@@ -715,3 +715,266 @@ dialog a {
     overflow: auto;
   }
 }
+
+/* Flight planner */
+#finder {
+  display: flex;
+  gap: 8px;
+  width: clamp(396px, 36vw, 540px);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+}
+#plan {
+  height: 46px;
+  padding: 0 14px;
+  color: var(--gold);
+  border-color: #ffcf8050;
+  font-weight: 550;
+}
+#plan[aria-expanded='true'] {
+  color: var(--gold);
+  background: #352b1e;
+}
+#planner {
+  position: fixed;
+  z-index: 2;
+  left: var(--pad);
+  top: calc(94px + env(safe-area-inset-top));
+  width: min(358px, 40vw);
+  max-height: calc(100dvh - 150px);
+  overflow: auto;
+  padding: 4px 16px 13px;
+  background: #06101ef5;
+}
+.planning #legend {
+  display: none;
+}
+.planHead,
+#choices,
+#legs li,
+#matches button {
+  display: flex;
+  align-items: center;
+}
+.planHead {
+  margin: 0 -7px 3px 0;
+}
+.planHead h2 {
+  flex: 1;
+  margin: 0;
+}
+.planHead button {
+  min-width: 34px;
+  color: var(--muted);
+}
+.stops {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+}
+.stops label {
+  background: #122033;
+  padding: 0 10px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+.stops .pick {
+  border-color: #90b4d590;
+}
+.stops b {
+  color: #64f3ff;
+}
+.stops label + label b {
+  color: var(--gold);
+}
+.stops span, #matches span {
+  white-space: nowrap;
+  font: 12px ui-monospace, monospace;
+  color: var(--muted);
+}
+#swap {
+  grid-area: 1 / 2 / 3;
+  min-width: 36px;
+}
+#prompt, #matches {
+  margin: 14px 0;
+  color: #c8d8ec;
+  line-height: 1.5;
+}
+#sample {
+  margin-top: 6px;
+  height: 34px;
+  color: var(--gold);
+  padding: 0 10px;
+  background: #ffcf8010;
+}
+#matches {
+  max-height: min(29dvh, 264px);
+  overflow: auto;
+}
+#matches button {
+  justify-content: space-between;
+  padding: 0 10px;
+  width: 100%;
+  text-align: left;
+}
+#matches .selected {
+  color: var(--gold);
+  background: #19304a;
+}
+#choices {
+  margin: 15px 0;
+  gap: 5px;
+}
+#choices button {
+  flex: 1;
+  height: 60px;
+  gap: 5px;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: #b7c8dd;
+}
+#choices strong {
+  white-space: nowrap;
+  font-size: 13px;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+#choices [aria-pressed='true'] {
+  border-color: #ffcf8099;
+  background: #ffcf8014;
+  color: var(--gold);
+}
+#coverage {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d3e2f5;
+}
+#legs {
+  padding: 0;
+  margin: 7px 0 12px;
+  max-height: 165px;
+  overflow: auto;
+}
+#legs li {
+  font-size: 13px;
+  gap: 9px;
+  min-height: 30px;
+}
+#legs li:before {
+  content: '';
+  border-top: 3px solid #64f3ff;
+  width: 18px;
+  flex-shrink: 0;
+}
+#legs li.outside:before {
+  border-top: 2px dashed var(--gold);
+}
+#legs span {
+  margin-left: auto;
+  color: #bbccde;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.estimate {
+  padding-top: 11px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 781px) and (max-width: 1040px) {
+  #finder {
+    width: 340px;
+  }
+  #finder kbd, #layers span {
+    display: none;
+  }
+  #layers {
+    padding: 0;
+  }
+  #plan {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  #finder input {
+    font-size: 13px;
+  }
+}
+@media (max-width: 780px) {
+  #finder {
+    width: 100%;
+  }
+  #plan {
+    padding: 0 10px;
+    height: 40px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #finder input::placeholder {
+    font-size: 13px;
+  }
+  .planning #finder, .planning footer, .planning #compass {
+    display: none;
+  }
+  #planner {
+    top: 72px;
+    max-height: calc(100dvh - 84px);
+    width: min(342px, 45vw);
+    padding: 0 12px 10px;
+  }
+  .stops input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait), (max-width: 560px) {
+  #planner {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    max-height: 52dvh;
+  }
+  .planning #tools {
+    top: 70px;
+    transform: none;
+  }
+  .planning #home, .planning #full, .planning #fit {
+    display: none;
+  }
+  #choices {
+    margin: 9px 0;
+  }
+  #choices button {
+    height: 50px;
+  }
+  #legs {
+    max-height: min(16dvh, 130px);
+    margin: 4px 0 6px;
+  }
+  #legs li {
+    min-height: 26px;
+  }
+  .estimate {
+    padding-top: 7px;
+  }
+}
+@media (max-height: 550px) and (min-width: 561px) {
+  #planner {
+    top: 76px;
+    max-height: calc(100dvh - 86px);
+  }
+  .planning footer {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  #choices strong, #coverage {
+    font-size: 12px;
+  }
+}
