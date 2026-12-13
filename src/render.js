@@ -416,13 +416,16 @@ function hit(x, y, touch = false) {
     if (flight.open && v.p.cat !== 1 && v.p.cat !== 2) continue
     const r = Math.hypot(v.x - x, v.y - y)
     if (r < Math.max(touch ? 13 : 6, v.r + 3) && r - v.r * 0.25 < dist) {
-      best = v.p
+      best = v
       dist = r - v.r * 0.25
     }
   }
   const label = labels.find((b) =>
     (!flight.open || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
-  return label && (label.p === hover || !best || dist > 3) ? label.p : best
+  // A small dot behind a visible label should not steal clicks on its text.
+  if (label && (label.p === hover || !best || dist > 3 || (!enabled.allNames && best.r <= 4)))
+    return label.p
+  return best?.p || null
 }
 function render() {
   pending = 0

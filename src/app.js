@@ -41,27 +41,45 @@ function stop() {
   cancelAnimationFrame(moveId)
   moveId = 0
 }
-function pointAt(p, x, y) {
-  if (hover && hoverArea && x >= hoverArea.a && x <= hoverArea.b && y >= hoverArea.t && y <= hoverArea.d)
+let held = false
+function pointAt(p, x, y, pin = false) {
+  if (p === hover && held === pin) return
+  if (!pin && hoverArea && x >= hoverArea.a && x <= hoverArea.b && y >= hoverArea.t && y <= hoverArea.d)
     return
-  if (p === hover) return
   hoverArea = p ? labels.find((b) => b.p === p) : null
-  if (!p) tip.classList.remove('held')
   hover = p
+  held = pin
   tip.hidden = !p
-  canvas.style.cursor = p ? 'pointer' : 'grab'
+  tip.classList.toggle('held', held)
+  tip.setAttribute('role', held ? 'dialog' : 'tooltip')
+  canvas.style.cursor = p && !held ? 'pointer' : 'grab'
   if (p) {
     $('name').textContent = p.name
     $('type').textContent = kinds[p.cat]
     $('cell').textContent = p.cell
     $('description').textContent = p.description
     $('article').href = p.link
+    $('tipHint').textContent = flight.open ? 'Нажмите для выбора точки' :
+      p.cat === 1 || p.cat === 2 ? 'Нажмите для подробностей' : 'Открыть в Вукипедии ↗'
+    $('details').scrollTop = 0
     const w = tip.offsetWidth,
       h = tip.offsetHeight
-    tip.style.left = clamp(x + 26 + w > width - 12 ? x - w - 26 : x + 26, 6, width - w - 6) + 'px'
+    const left = x + w + 26 > width - 12 ? x - w - 26 : x + 26
+    tip.style.left = clamp(left, 6, width - w - 6) + 'px'
     tip.style.top = clamp(y - h * 0.52, 12, height - h - 12) + 'px'
+    if (held) tip.focus({ preventScroll: true })
   }
   draw()
+}
+function closeTip() {
+  pointAt(null)
+  canvas.focus({ preventScroll: true })
+}
+$('closeTip').onclick = closeTip
+function activatePoint(p, x, y) {
+  if (flight.open) pickStop(p)
+  else if (p.cat === 1 || p.cat === 2) pointAt(p, x, y, true)
+  else window.open(p.link, '_blank', 'noopener,noreferrer')
 }
 function fly(dest) {
   stop()
@@ -254,7 +272,7 @@ $('clear').onclick = () => {
   input.focus()
 }
 document.addEventListener('pointerdown', (e) => {
-  if (tip.classList.contains('held') && !tip.contains(e.target)) pointAt(null)
+  if (held && !tip.contains(e.target)) pointAt(null)
   if (!$('finder').contains(e.target)) results.hidden = true
   if (!settings.contains(e.target) && !$('layers').contains(e.target)) showSettings(false)
 })
@@ -279,8 +297,8 @@ function startGesture(rotate, moved) {
 canvas.oncontextmenu = (e) => e.preventDefault()
 canvas.onpointerdown = (e) => {
   if (e.button !== 0 && e.button !== 2) return
-  const target =
-    e.pointerType === 'touch' ? hit(e.clientX, e.clientY, true) : hover || hit(e.clientX, e.clientY)
+  const touch = e.pointerType === 'touch'
+  const target = !touch && !held && hover ? hover : hit(e.clientX, e.clientY, touch)
   stop()
   pointAt(null)
   canvas.setPointerCapture(e.pointerId)
@@ -293,8 +311,7 @@ canvas.onpointerdown = (e) => {
     pressTimer = setTimeout(() => {
       if (!drag || drag.moved) return
       drag.held = true
-      tip.classList.add('held')
-      pointAt(target, drag.x, drag.y)
+      pointAt(target, drag.x, drag.y, true)
     }, 490)
   }
 }
@@ -302,7 +319,7 @@ canvas.onpointermove = (e) => {
   const x = e.clientX,
     y = e.clientY
   if (!drag) {
-    if (e.pointerType !== 'touch' && !moveId) pointAt(hit(x, y), x, y)
+    if (!held && e.pointerType !== 'touch' && !moveId) pointAt(hit(x, y), x, y)
     return
   }
   if (!fingers.has(e.pointerId)) return
@@ -346,9 +363,7 @@ function release(e) {
   drag = null
   canvas.style.cursor = 'grab'
   if (click) {
-    const p = target
-    if (flight.open && p) pickStop(p)
-    else if (p) window.open(p.link, '_blank', 'noopener,noreferrer')
+    if (target) activatePoint(target, e.clientX, e.clientY)
     else {
       focusPoint = null
       selectRoute('')
@@ -357,7 +372,7 @@ function release(e) {
 }
 canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = release
 canvas.onpointerleave = () => {
-  if (!drag && !tip.classList.contains('held')) pointAt(null)
+  if (!drag && !held) pointAt(null)
 }
 canvas.addEventListener(
   'wheel',
@@ -379,7 +394,10 @@ canvas.addEventListener(
 )
 document.addEventListener('keydown', (e) => {
   if ($('info').open || e.target.tagName === 'INPUT' || e.altKey || e.ctrlKey || e.metaKey) return
+  if (held && e.key === 'Escape') return closeTip()
+  if (held && tip.contains(e.target) && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return
   if (e.key === '/') {
+    pointAt(null)
     e.preventDefault()
     if (flight.open) fields[editing].focus()
     else input.focus()
@@ -394,7 +412,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.key === 'Enter' && focusPoint && e.target === canvas) {
     e.preventDefault()
-    window.open(focusPoint.link, '_blank', 'noopener,noreferrer')
+    stop()
+    activatePoint(focusPoint, ...cam.screen(focusPoint.x, focusPoint.y))
   }
   if (e.key === '0') $('home').click()
   if (e.key.toLowerCase() === 'f') $('fit').click()
@@ -410,5 +429,8 @@ document.addEventListener('keydown', (e) => {
   }
 })
 disc.onload = reference.onload = draw
-window.addEventListener('resize', resize)
+window.addEventListener('resize', () => {
+  pointAt(null)
+  resize()
+})
 resize()
