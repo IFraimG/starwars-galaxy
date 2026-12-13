@@ -4,7 +4,7 @@ const json = (path) => JSON.stringify(JSON.parse(read(path))).replaceAll('<', '\
 const image = (path) => 'data:image/webp;base64,' + readFileSync(path).toString('base64')
 const assets = {
   STYLE: read('src/style.css'),
-  CODE: ['model', 'routing', 'planets', 'render', 'app'].map((name) => read('src/' + name + '.js')).join('\n'),
+  CODE: ['model', 'routing', 'planets', 'render', 'app', 'planner'].map((name) => read('src/' + name + '.js')).join('\n'),
   SOURCE: json('data/map.json'),
   LANES: json('data/routes.json'),
   DISC: image('data/disc.webp'),

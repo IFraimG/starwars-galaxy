@@ -11,6 +11,7 @@ let width,
   visible = [],
   labels = [],
   pending = 0
+const flight = { open: false, stops: [null, null], route: null }
 const enabled = {
   allNames: false,
   grid: true,
@@ -37,6 +38,7 @@ const typeColor = {
 function resize() {
   width = innerWidth
   height = innerHeight
+  $('query').placeholder = width < 380 ? 'Поиск по карте' : 'Поиск планеты или системы'
   ratio = Math.min(devicePixelRatio || 1, 2)
   canvas.width = width * ratio
   canvas.height = height * ratio
@@ -173,7 +175,7 @@ function drawRoutes() {
       active = i === -1
     if (!active && !(color ? enabled.main : enabled.minor)) continue
     const size = clamp(cam.zoom ** 0.23, 0.7, 2.4)
-    ctx.globalAlpha = selected && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
+    ctx.globalAlpha = (selected || flight.route) && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
     ctx.beginPath()
     for (const [x, y] of vertices) ctx.lineTo(...cam.screen(x, y))
     const tone = color || (active ? '#fff5b4' : '#80cfff')
@@ -205,6 +207,62 @@ function glow(x, y, r, color) {
 function circle(x, y, r) {
   ctx.beginPath()
   ctx.arc(x, y, r, 0, tau)
+}
+function drawFlight() {
+  ctx.save()
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  for (const { name, vertices } of flight.route.legs) {
+    ctx.beginPath()
+    for (const { x, y } of vertices) ctx.lineTo(...cam.screen(x, y))
+    ctx.setLineDash([])
+    ctx.lineWidth = 7
+    ctx.strokeStyle = '#010919d9'
+    ctx.stroke()
+    if (name === null) ctx.setLineDash([6, 8])
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = name === null ? '#ffcf80' : '#64f3ff'
+    ctx.shadowColor = ctx.strokeStyle
+    ctx.shadowBlur = 9
+    ctx.stroke()
+    ctx.shadowBlur = 0
+  }
+  for (const leg of flight.route.legs.slice(1)) {
+    const { x, y } = leg.vertices[0]
+    circle(...cam.screen(x, y), 4)
+    ctx.fillStyle = '#06101e'
+    ctx.fill()
+    ctx.strokeStyle = '#fff'
+    ctx.setLineDash([])
+    ctx.lineWidth = 2
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+function drawStops() {
+  ctx.save()
+  ctx.font = 'bold 13px system-ui'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (const [i, p] of flight.stops.entries()) {
+    if (!p) continue
+    const [x, y] = cam.screen(p.x, p.y)
+    if (x < -15 || x > width + 15 || y < -40 || y > height + 40) continue
+    const color = i ? '#ffcf80' : '#64f3ff'
+    circle(x, y, 13)
+    ctx.fillStyle = '#051324'
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = ctx.fillStyle = color
+    ctx.stroke()
+    ctx.fillText(i ? 'Б' : 'А', x, y)
+    const cx = clamp(x, ctx.measureText(p.name).width / 2 + 5, width - ctx.measureText(p.name).width / 2 - 5)
+    ctx.lineWidth = 5
+    ctx.strokeStyle = '#020814'
+    ctx.strokeText(p.name, cx, y + 26)
+    ctx.fillText(p.name, cx, y + 26)
+  }
+  ctx.restore()
 }
 function markers() {
   visible = []
@@ -281,7 +339,16 @@ function markers() {
   }
   // Never move markers for decluttering. Suppress only colliding text.
   const blocked = []
+  if (flight.open) {
+    for (const p of flight.stops) {
+      if (!p) continue
+      const [x, y] = cam.screen(p.x, p.y)
+      const half = p.name.length * 4 + 8
+      blocked.push([x - half, x + half, y - 15, y + 36])
+    }
+  }
   for (const { p, x, y, r, major } of visible) {
+    if (flight.open && flight.stops.includes(p)) continue
     const on = p === pinned
     const forceName = enabled.allNames && p.cat === 1
     if (
@@ -346,13 +413,15 @@ function hit(x, y, touch = false) {
   let best = null,
     dist = Infinity
   for (const v of visible) {
+    if (flight.open && v.p.cat !== 1 && v.p.cat !== 2) continue
     const r = Math.hypot(v.x - x, v.y - y)
     if (r < Math.max(touch ? 13 : 6, v.r + 3) && r - v.r * 0.25 < dist) {
       best = v.p
       dist = r - v.r * 0.25
     }
   }
-  const label = labels.find((b) => x >= b.a && x <= b.b && y >= b.t && y <= b.d)
+  const label = labels.find((b) =>
+    (!flight.open || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
   return label && (label.p === hover || !best || dist > 3) ? label.p : best
 }
 function render() {
@@ -362,7 +431,11 @@ function render() {
   background()
   if (enabled.grid) gridLines()
   drawRoutes()
+  ctx.globalAlpha = flight.route ? 0.55 : 1
   markers()
+  ctx.globalAlpha = 1
+  if (flight.route) drawFlight()
+  if (flight.open) drawStops()
   $('scale').textContent = Math.round(cam.zoom * 100) + '%'
   $('needle').setAttribute('transform', 'rotate(' + (cam.angle * 360) / tau + ' 40 40)')
   $('flat').classList.toggle('active', cam.tilt === 0)

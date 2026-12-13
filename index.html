@@ -722,6 +722,269 @@ dialog a {
     overflow: auto;
   }
 }
+
+/* Flight planner */
+#finder {
+  display: flex;
+  gap: 8px;
+  width: clamp(396px, 36vw, 540px);
+}
+.field {
+  flex: 1;
+  min-width: 0;
+}
+#plan {
+  height: 46px;
+  padding: 0 14px;
+  color: var(--gold);
+  border-color: #ffcf8050;
+  font-weight: 550;
+}
+#plan[aria-expanded='true'] {
+  color: var(--gold);
+  background: #352b1e;
+}
+#planner {
+  position: fixed;
+  z-index: 2;
+  left: var(--pad);
+  top: calc(94px + env(safe-area-inset-top));
+  width: min(358px, 40vw);
+  max-height: calc(100dvh - 150px);
+  overflow: auto;
+  padding: 4px 16px 13px;
+  background: #06101ef5;
+}
+.planning #legend {
+  display: none;
+}
+.planHead,
+#choices,
+#legs li,
+#matches button {
+  display: flex;
+  align-items: center;
+}
+.planHead {
+  margin: 0 -7px 3px 0;
+}
+.planHead h2 {
+  flex: 1;
+  margin: 0;
+}
+.planHead button {
+  min-width: 34px;
+  color: var(--muted);
+}
+.stops {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+}
+.stops label {
+  background: #122033;
+  padding: 0 10px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+}
+.stops .pick {
+  border-color: #90b4d590;
+}
+.stops b {
+  color: #64f3ff;
+}
+.stops label + label b {
+  color: var(--gold);
+}
+.stops span, #matches span {
+  white-space: nowrap;
+  font: 12px ui-monospace, monospace;
+  color: var(--muted);
+}
+#swap {
+  grid-area: 1 / 2 / 3;
+  min-width: 36px;
+}
+#prompt, #matches {
+  margin: 14px 0;
+  color: #c8d8ec;
+  line-height: 1.5;
+}
+#sample {
+  margin-top: 6px;
+  height: 34px;
+  color: var(--gold);
+  padding: 0 10px;
+  background: #ffcf8010;
+}
+#matches {
+  max-height: min(29dvh, 264px);
+  overflow: auto;
+}
+#matches button {
+  justify-content: space-between;
+  padding: 0 10px;
+  width: 100%;
+  text-align: left;
+}
+#matches .selected {
+  color: var(--gold);
+  background: #19304a;
+}
+#choices {
+  margin: 15px 0;
+  gap: 5px;
+}
+#choices button {
+  flex: 1;
+  height: 60px;
+  gap: 5px;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: #b7c8dd;
+}
+#choices strong {
+  white-space: nowrap;
+  font-size: 13px;
+  color: white;
+  font-variant-numeric: tabular-nums;
+}
+#choices [aria-pressed='true'] {
+  border-color: #ffcf8099;
+  background: #ffcf8014;
+  color: var(--gold);
+}
+#coverage {
+  font-size: 13px;
+  font-weight: 500;
+  color: #d3e2f5;
+}
+#legs {
+  padding: 0;
+  margin: 7px 0 12px;
+  max-height: 165px;
+  overflow: auto;
+}
+#legs li {
+  font-size: 13px;
+  gap: 9px;
+  min-height: 30px;
+}
+#legs li:before {
+  content: '';
+  border-top: 3px solid #64f3ff;
+  width: 18px;
+  flex-shrink: 0;
+}
+#legs li.outside:before {
+  border-top: 2px dashed var(--gold);
+}
+#legs span {
+  margin-left: auto;
+  color: #bbccde;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.estimate {
+  padding-top: 11px;
+  font-size: 12px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 781px) and (max-width: 1040px) {
+  #finder {
+    width: 340px;
+  }
+  #finder kbd, #layers span {
+    display: none;
+  }
+  #layers {
+    padding: 0;
+  }
+  #plan {
+    padding: 0 8px;
+    gap: 6px;
+  }
+  #finder input {
+    font-size: 13px;
+  }
+}
+@media (max-width: 780px) {
+  #finder {
+    width: 100%;
+  }
+  #plan {
+    padding: 0 10px;
+    height: 40px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  #finder input::placeholder {
+    font-size: 13px;
+  }
+  .planning #finder, .planning footer, .planning #compass {
+    display: none;
+  }
+  #planner {
+    top: 72px;
+    max-height: calc(100dvh - 84px);
+    width: min(342px, 45vw);
+    padding: 0 12px 10px;
+  }
+  .stops input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 690px) and (orientation: portrait), (max-width: 560px) {
+  #planner {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    top: auto;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    max-height: 52dvh;
+  }
+  .planning #tools {
+    top: 70px;
+    transform: none;
+  }
+  .planning #home, .planning #full, .planning #fit {
+    display: none;
+  }
+  #choices {
+    margin: 9px 0;
+  }
+  #choices button {
+    height: 50px;
+  }
+  #legs {
+    max-height: min(16dvh, 130px);
+    margin: 4px 0 6px;
+  }
+  #legs li {
+    min-height: 26px;
+  }
+  .estimate {
+    padding-top: 7px;
+  }
+}
+@media (max-height: 550px) and (min-width: 561px) {
+  #planner {
+    top: 76px;
+    max-height: calc(100dvh - 86px);
+  }
+  .planning footer {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  #choices strong, #coverage {
+    font-size: 12px;
+  }
+}
 </style>
 </head>
 <body>
@@ -737,6 +1000,7 @@ dialog a {
  </div>
  <div id="finder">
   <div class="glass field"><i data-icon="search"></i><input id="query" aria-label="Поиск по карте" placeholder="Поиск планеты или системы" autocomplete="off" spellcheck="false"><kbd>/</kbd><button id="clear" title="Очистить" data-icon="close" hidden></button></div>
+  <button class="glass" id="plan" aria-expanded="false" aria-controls="planner"><i data-icon="route"></i>Маршрут</button>
   <div id="results" class="glass popup" hidden></div>
  </div>
  <div class="options">
@@ -746,6 +1010,31 @@ dialog a {
  </div>
  <div class="glass popup" id="settings" hidden><h2>Слои карты</h2><section id="switches"></section><div id="categories"></div></div>
 </header>
+<section id="planner" class="glass" aria-labelledby="planTitle" hidden>
+ <div class="planHead">
+  <h2 id="planTitle">Маршрут полёта</h2>
+  <button id="resetPlan" title="Очистить маршрут" data-icon="reset"></button>
+  <button id="endPlan" title="Закрыть маршрут" data-icon="close"></button>
+ </div>
+ <div class="stops">
+  <label><b>А</b><input id="departure" placeholder="Откуда" aria-label="Откуда" autocomplete="off" spellcheck="false"><span></span></label>
+  <label><b>Б</b><input id="arrival" placeholder="Куда" aria-label="Куда" autocomplete="off" spellcheck="false"><span></span></label>
+  <button id="swap" title="Поменять местами" data-icon="swap"></button>
+ </div>
+ <div id="matches" hidden></div>
+ <div id="prompt">
+  <p id="planHint" role="status"></p>
+  <button id="sample">Coruscant → Tatooine</button>
+ </div>
+ <div id="trips" hidden>
+  <div id="choices" aria-label="Варианты перелёта"></div>
+  <div id="journey" aria-live="polite">
+   <div id="coverage"></div>
+   <ol id="legs"></ol>
+  </div>
+ </div>
+ <p class="estimate">Оценка по карте · 1 квадрат ≈ 1 533 пк</p>
+</section>
 <div id="tools">
  <div class="glass zoom"><button id="plus" data-icon="plus" title="Приблизить (+)"></button><output id="scale"></output><button id="minus" data-icon="minus" title="Отдалить (−)"></button></div>
  <button class="glass" id="home" data-icon="target" title="Начальный вид (0)"></button>
@@ -764,6 +1053,8 @@ dialog a {
  <h2>Управление картой</h2>
  <p>Потяните карту мышью или пальцем. Колесо и жест двумя пальцами меняют масштаб. Для поворота и наклона в 3D потяните правой кнопкой мыши или с зажатым Shift. На сенсорном экране поворачивайте и перемещайте два пальца.</p>
  <p>Чтобы прочитать описание, наведите курсор на объект или удерживайте его пальцем. Нажатие на метку или подпись открывает статью в новой вкладке. Поиск по имени или квадрату, например K-9, перемещает камеру. В легенде можно выделить один из пяти главных маршрутов. Остальные доступны через поиск или золотые ромбы на карте.</p>
+ <p>В режиме «Маршрут» укажите две планеты или спутника через поиск в панели или нажатием на карту. Выберите вариант, чтобы увидеть его целиком. Сплошная линия идёт по гиперпутям, пунктир показывает участки вне сети. При выборе маршрута каждый парсек вне сети получает вчетверо больший вес. Длины указаны без весов. Прямой перелёт условный.</p>
+ <p>По <a href="https://www.starwars.com/star-wars-galaxy-map" target="_blank" rel="noopener">The Essential Atlas</a> сторона квадрата равна 5 000 световых лет. Расстояния оценены по плоской карте без учёта высот и препятствий.</p>
  <p><kbd>/</kbd> Поиск　 <kbd>0</kbd> Сброс　 <kbd>F</kbd> Вся карта　 <kbd>Esc</kbd> Закрыть</p>
  <h2>Данные карты</h2><p id="counts"></p>
  <p>Координаты XY перенесены без изменения. При отдалении пересекающиеся подписи скрываются. Все названия планет можно включить в слоях. Высоты в источнике отсутствуют. Размеры и вид планет условны. Линии гиперпутей обведены по изображению вручную. В слоях можно включить оригинал для сравнения.</p>
@@ -1305,6 +1596,7 @@ let width,
   visible = [],
   labels = [],
   pending = 0
+const flight = { open: false, stops: [null, null], route: null }
 const enabled = {
   allNames: false,
   grid: true,
@@ -1331,6 +1623,7 @@ const typeColor = {
 function resize() {
   width = innerWidth
   height = innerHeight
+  $('query').placeholder = width < 380 ? 'Поиск по карте' : 'Поиск планеты или системы'
   ratio = Math.min(devicePixelRatio || 1, 2)
   canvas.width = width * ratio
   canvas.height = height * ratio
@@ -1467,7 +1760,7 @@ function drawRoutes() {
       active = i === -1
     if (!active && !(color ? enabled.main : enabled.minor)) continue
     const size = clamp(cam.zoom ** 0.23, 0.7, 2.4)
-    ctx.globalAlpha = selected && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
+    ctx.globalAlpha = (selected || flight.route) && !active ? 0.24 : enabled.ref && !active ? 0.6 : 1
     ctx.beginPath()
     for (const [x, y] of vertices) ctx.lineTo(...cam.screen(x, y))
     const tone = color || (active ? '#fff5b4' : '#80cfff')
@@ -1499,6 +1792,62 @@ function glow(x, y, r, color) {
 function circle(x, y, r) {
   ctx.beginPath()
   ctx.arc(x, y, r, 0, tau)
+}
+function drawFlight() {
+  ctx.save()
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  for (const { name, vertices } of flight.route.legs) {
+    ctx.beginPath()
+    for (const { x, y } of vertices) ctx.lineTo(...cam.screen(x, y))
+    ctx.setLineDash([])
+    ctx.lineWidth = 7
+    ctx.strokeStyle = '#010919d9'
+    ctx.stroke()
+    if (name === null) ctx.setLineDash([6, 8])
+    ctx.lineWidth = 3.5
+    ctx.strokeStyle = name === null ? '#ffcf80' : '#64f3ff'
+    ctx.shadowColor = ctx.strokeStyle
+    ctx.shadowBlur = 9
+    ctx.stroke()
+    ctx.shadowBlur = 0
+  }
+  for (const leg of flight.route.legs.slice(1)) {
+    const { x, y } = leg.vertices[0]
+    circle(...cam.screen(x, y), 4)
+    ctx.fillStyle = '#06101e'
+    ctx.fill()
+    ctx.strokeStyle = '#fff'
+    ctx.setLineDash([])
+    ctx.lineWidth = 2
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+function drawStops() {
+  ctx.save()
+  ctx.font = 'bold 13px system-ui'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  for (const [i, p] of flight.stops.entries()) {
+    if (!p) continue
+    const [x, y] = cam.screen(p.x, p.y)
+    if (x < -15 || x > width + 15 || y < -40 || y > height + 40) continue
+    const color = i ? '#ffcf80' : '#64f3ff'
+    circle(x, y, 13)
+    ctx.fillStyle = '#051324'
+    ctx.fill()
+    ctx.lineWidth = 2
+    ctx.strokeStyle = ctx.fillStyle = color
+    ctx.stroke()
+    ctx.fillText(i ? 'Б' : 'А', x, y)
+    const cx = clamp(x, ctx.measureText(p.name).width / 2 + 5, width - ctx.measureText(p.name).width / 2 - 5)
+    ctx.lineWidth = 5
+    ctx.strokeStyle = '#020814'
+    ctx.strokeText(p.name, cx, y + 26)
+    ctx.fillText(p.name, cx, y + 26)
+  }
+  ctx.restore()
 }
 function markers() {
   visible = []
@@ -1575,7 +1924,16 @@ function markers() {
   }
   // Never move markers for decluttering. Suppress only colliding text.
   const blocked = []
+  if (flight.open) {
+    for (const p of flight.stops) {
+      if (!p) continue
+      const [x, y] = cam.screen(p.x, p.y)
+      const half = p.name.length * 4 + 8
+      blocked.push([x - half, x + half, y - 15, y + 36])
+    }
+  }
   for (const { p, x, y, r, major } of visible) {
+    if (flight.open && flight.stops.includes(p)) continue
     const on = p === pinned
     const forceName = enabled.allNames && p.cat === 1
     if (
@@ -1640,13 +1998,15 @@ function hit(x, y, touch = false) {
   let best = null,
     dist = Infinity
   for (const v of visible) {
+    if (flight.open && v.p.cat !== 1 && v.p.cat !== 2) continue
     const r = Math.hypot(v.x - x, v.y - y)
     if (r < Math.max(touch ? 13 : 6, v.r + 3) && r - v.r * 0.25 < dist) {
       best = v.p
       dist = r - v.r * 0.25
     }
   }
-  const label = labels.find((b) => x >= b.a && x <= b.b && y >= b.t && y <= b.d)
+  const label = labels.find((b) =>
+    (!flight.open || b.p.cat === 1 || b.p.cat === 2) && x >= b.a && x <= b.b && y >= b.t && y <= b.d)
   return label && (label.p === hover || !best || dist > 3) ? label.p : best
 }
 function render() {
@@ -1656,7 +2016,11 @@ function render() {
   background()
   if (enabled.grid) gridLines()
   drawRoutes()
+  ctx.globalAlpha = flight.route ? 0.55 : 1
   markers()
+  ctx.globalAlpha = 1
+  if (flight.route) drawFlight()
+  if (flight.open) drawStops()
   $('scale').textContent = Math.round(cam.zoom * 100) + '%'
   $('needle').setAttribute('transform', 'rotate(' + (cam.angle * 360) / tau + ' 40 40)')
   $('flat').classList.toggle('active', cam.tilt === 0)
@@ -1670,6 +2034,9 @@ function render() {
 }
 
 const icons = {
+  route: 'M8 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0M16 18a3 3 0 1 1 6 0 3 3 0 1 1-6 0M8 6h10a3 3 0 0 1 0 6H6a3 3 0 0 0 0 6h10',
+  swap: 'M6 20V4m-4 4 4-4 4 4M18 4v16m-4-4 4 4 4-4',
+  reset: 'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14M12 17h.01',
@@ -1845,6 +2212,14 @@ document.onfullscreenchange = () => {
   $('full').title = document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран'
 }
 let choice = 0
+function searchPoints(q, items = points) {
+  const cell = q.match(/^([e-v])[ -]?(\d{1,2})$/i)
+  const hits = items.filter((p) =>
+    cell ? p.cell === cell[1].toUpperCase() + '-' + Number(cell[2]) : p.search.includes(q),
+  )
+  hits.sort((a, b) => a.search.indexOf(q) - b.search.indexOf(q))
+  return hits
+}
 function search() {
   results.replaceChildren()
   choice = 0
@@ -1854,11 +2229,7 @@ function search() {
   document.querySelector('.field kbd').hidden = !!input.value
   if (!q) return
   results.scrollTop = 0
-  const cell = q.match(/^([e-v])[ -]?(\d{1,2})$/i)
-  const hits = points.filter((p) =>
-    cell ? p.cell === cell[1].toUpperCase() + '-' + Number(cell[2]) : p.search.includes(q),
-  )
-  hits.sort((a, b) => a.search.indexOf(q) - b.search.indexOf(q))
+  const hits = searchPoints(q)
   if (!hits.length) {
     const el = document.createElement('p')
     el.textContent = 'Объекты не найдены'
@@ -1872,6 +2243,13 @@ function search() {
     b.title = kinds[p.cat]
     b.className = results.childElementCount ? '' : 'selected'
     b.onclick = () => {
+      if (flight.open && destinations.includes(p)) {
+        input.value = ''
+        search()
+        input.blur()
+        pickStop(p)
+        return
+      }
       focusPoint = p
       enabled[p.cat] = filters[p.cat].checked = true
       selectRoute(p.cat === 7 ? p.name : '')
@@ -2004,7 +2382,8 @@ function release(e) {
   canvas.style.cursor = 'grab'
   if (click) {
     const p = target
-    if (p) window.open(p.link, '_blank', 'noopener,noreferrer')
+    if (flight.open && p) pickStop(p)
+    else if (p) window.open(p.link, '_blank', 'noopener,noreferrer')
     else {
       focusPoint = null
       selectRoute('')
@@ -2034,12 +2413,14 @@ canvas.addEventListener(
   { passive: false },
 )
 document.addEventListener('keydown', (e) => {
-  if ($('info').open || e.target === input || e.altKey || e.ctrlKey || e.metaKey) return
+  if ($('info').open || e.target.tagName === 'INPUT' || e.altKey || e.ctrlKey || e.metaKey) return
   if (e.key === '/') {
     e.preventDefault()
-    input.focus()
+    if (flight.open) fields[editing].focus()
+    else input.focus()
   }
   if (e.key === 'Escape') {
+    if (flight.open && settings.hidden) setPlanner(false)
     results.hidden = true
     showSettings(false)
     selectRoute('')
@@ -2066,5 +2447,188 @@ document.addEventListener('keydown', (e) => {
 disc.onload = reference.onload = draw
 window.addEventListener('resize', resize)
 resize()
+
+const planner = $('planner'), matches = $('matches')
+const fields = [$('departure'), $('arrival')]
+const destinations = points.filter((p) => p.cat === 1 || p.cat === 2)
+const formatPc = (value) => Math.round(value).toLocaleString('ru-RU') + ' пк'
+let editing = 0, matchIndex = 0
+
+function setPlanner(open) {
+  flight.open = open
+  planner.hidden = !open
+  document.body.classList.toggle('planning', open)
+  $('plan').setAttribute('aria-expanded', open)
+  matches.hidden = true
+  pointAt(null)
+  if (open) {
+    if (!flight.stops[0] && destinations.includes(focusPoint)) flight.stops[0] = focusPoint
+    focusPoint = null
+    selectRoute('')
+    editing = flight.stops[0] ? 1 : 0
+    updatePlan()
+  } else {
+    flight.route = null
+    canvas.focus()
+    draw()
+  }
+}
+$('plan').onclick = () => setPlanner(!flight.open)
+$('endPlan').onclick = () => setPlanner(false)
+$('resetPlan').onclick = () => {
+  flight.stops = [null, null]
+  editing = 0
+  updatePlan()
+}
+$('sample').onclick = () => {
+  flight.stops = ['Coruscant', 'Tatooine'].map((name) => destinations.find((p) => p.name === name))
+  editing = 1
+  updatePlan()
+}
+$('swap').onclick = () => {
+  flight.stops.reverse()
+  editing = 1 - editing
+  updatePlan()
+}
+function pickStop(p) {
+  if (!destinations.includes(p)) return
+  flight.stops[editing] = p
+  if (!flight.stops[1 - editing]) editing = 1 - editing
+  updatePlan()
+}
+function updatePlan() {
+  matches.hidden = true
+  flight.route = null
+  fields.forEach((field, i) => {
+    const stop = flight.stops[i]
+    field.value = stop?.name || ''
+    field.nextElementSibling.textContent = stop?.cell || ''
+    field.parentElement.classList.toggle('pick', i === editing)
+    field.blur()
+  })
+  const [a, b] = flight.stops
+  const ready = a && b && a !== b
+  $('trips').hidden = !ready
+  $('prompt').hidden = !!ready
+  $('sample').hidden = !!(a || b)
+  $('swap').disabled = $('resetPlan').disabled = !a && !b
+  $('planHint').textContent = a && a === b ? 'Выберите две разные точки.' :
+    'Выберите ' + (a || b ? (a ? 'конечную' : 'начальную') + ' точку' : 'планеты или спутники') +
+    ' на карте или введите название.'
+  $('choices').replaceChildren()
+  if (ready) {
+    const routes = flightOptions(a, b)
+    for (const [i, route] of routes.entries()) {
+      const button = document.createElement('button'), length = document.createElement('strong')
+      const title = !route.edges.size ? 'Напрямую' : i === 0 ? 'Основной' : 'Вариант ' + (i + 1)
+      length.textContent = '≈ ' + formatPc(route.distance)
+      button.append(title, length)
+      button.onclick = () => showFlight(route, button)
+      $('choices').append(button)
+    }
+    $('choices').firstChild.click()
+  }
+  draw()
+}
+function showFlight(route, active) {
+  flight.route = route
+  for (const button of $('choices').children) button.setAttribute('aria-pressed', button === active)
+  const { distance, offLane } = route
+  $('coverage').textContent = !offLane ? 'Весь путь по гиперпутям' :
+    route.edges.size ? 'По гиперпутям ' + formatPc(distance - offLane) + ' · вне сети ' + formatPc(offLane) :
+    'Вне сети гиперпутей'
+  $('legs').replaceChildren()
+  for (const { name, length } of route.legs) {
+    const row = document.createElement('li'), size = document.createElement('span')
+    row.classList.toggle('outside', name === null)
+    size.textContent = formatPc(length)
+    row.append(name === null ? 'По прямой' : name || 'Ответвление', size)
+    $('legs').append(row)
+  }
+  $('legs').scrollTop = 0
+  frameFlight()
+}
+
+// Fit the entire polyline into the area left free by the panel and controls.
+function frameFlight() {
+  const panel = planner.getBoundingClientRect()
+  const bottomPanel = panel.width > width / 2
+  const left = bottomPanel ? 40 : panel.right + 55
+  const right = width - (bottomPanel ? 68 : 100)
+  const top = bottomPanel ? 95 : 112
+  const bottom = bottomPanel ? panel.top - 44 : height - 78
+  const vertices = flight.route.legs.flatMap((leg) => leg.vertices)
+  const xs = vertices.map((p) => p.x), ys = vertices.map((p) => p.y)
+  const x = Math.min(...xs), y = Math.min(...ys)
+  const dx = Math.max(...xs) - x, dy = Math.max(...ys) - y
+  const fit = Math.min((right - left) / dx, (bottom - top) / dy) / cam.base
+  const closePair = 110 / (Math.hypot(dx, dy) * cam.base)
+  const zoom = clamp(fit, 0.05, clamp(closePair, 16, 72))
+  const scale = cam.base * zoom
+  fly({
+    x: x + dx / 2 + (cam.cx - (left + right) / 2) / scale,
+    y: y + dy / 2 - (cam.cy - (top + bottom) / 2) / scale,
+    tilt: 0, angle: 0, zoom,
+  })
+}
+window.addEventListener('resize', () => {
+  if (flight.route && !fields.includes(document.activeElement)) frameFlight()
+})
+
+for (const [i, field] of fields.entries()) {
+  field.onfocus = () => {
+    if (editing !== i && !matches.hidden) {
+      fields[editing].value = ''
+      matches.hidden = true
+      $('prompt').hidden = false
+      $('planHint').textContent = 'Выберите точку на карте или введите название.'
+    }
+    editing = i
+    fields.forEach((el) => el.parentElement.classList.toggle('pick', el === field))
+    field.select()
+  }
+  field.oninput = () => {
+    const q = field.value.trim().toLowerCase()
+    flight.stops[i] = null
+    flight.route = null
+    field.nextElementSibling.textContent = ''
+    $('trips').hidden = $('prompt').hidden = true
+    $('resetPlan').disabled = false
+    draw()
+    matches.hidden = false
+    matches.replaceChildren()
+    matchIndex = 0
+    for (const p of searchPoints(q, destinations)) {
+      const button = document.createElement('button'), cell = document.createElement('span')
+      cell.textContent = p.cell
+      button.append(p.name, cell)
+      button.classList.toggle('selected', !matches.childElementCount)
+      button.onclick = () => pickStop(p)
+      matches.append(button)
+    }
+    if (!matches.childElementCount) matches.textContent = 'Ничего не найдено'
+    matches.scrollTop = 0
+  }
+  field.onkeydown = (e) => {
+    const buttons = matches.children
+    if (e.key === 'Escape') {
+      if (matches.hidden) setPlanner(false)
+      else updatePlan()
+    } else if (matches.hidden) return
+    else if (e.key === 'Enter' && buttons.length) {
+      buttons[matchIndex].click()
+      if (!flight.stops[editing]) fields[editing].focus()
+    } else if (buttons.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      buttons[matchIndex].classList.remove('selected')
+      matchIndex = (matchIndex + (e.key === 'ArrowDown' ? 1 : -1) + buttons.length) % buttons.length
+      buttons[matchIndex].classList.add('selected')
+      buttons[matchIndex].scrollIntoView({ block: 'nearest' })
+    }
+  }
+}
+document.addEventListener('pointerdown', (event) => {
+  if (!matches.hidden && !planner.contains(event.target)) updatePlan()
+})
 </script>
 </body></html>

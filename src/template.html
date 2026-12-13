@@ -20,6 +20,7 @@
  </div>
  <div id="finder">
   <div class="glass field"><i data-icon="search"></i><input id="query" aria-label="Поиск по карте" placeholder="Поиск планеты или системы" autocomplete="off" spellcheck="false"><kbd>/</kbd><button id="clear" title="Очистить" data-icon="close" hidden></button></div>
+  <button class="glass" id="plan" aria-expanded="false" aria-controls="planner"><i data-icon="route"></i>Маршрут</button>
   <div id="results" class="glass popup" hidden></div>
  </div>
  <div class="options">
@@ -29,6 +30,31 @@
  </div>
  <div class="glass popup" id="settings" hidden><h2>Слои карты</h2><section id="switches"></section><div id="categories"></div></div>
 </header>
+<section id="planner" class="glass" aria-labelledby="planTitle" hidden>
+ <div class="planHead">
+  <h2 id="planTitle">Маршрут полёта</h2>
+  <button id="resetPlan" title="Очистить маршрут" data-icon="reset"></button>
+  <button id="endPlan" title="Закрыть маршрут" data-icon="close"></button>
+ </div>
+ <div class="stops">
+  <label><b>А</b><input id="departure" placeholder="Откуда" aria-label="Откуда" autocomplete="off" spellcheck="false"><span></span></label>
+  <label><b>Б</b><input id="arrival" placeholder="Куда" aria-label="Куда" autocomplete="off" spellcheck="false"><span></span></label>
+  <button id="swap" title="Поменять местами" data-icon="swap"></button>
+ </div>
+ <div id="matches" hidden></div>
+ <div id="prompt">
+  <p id="planHint" role="status"></p>
+  <button id="sample">Coruscant → Tatooine</button>
+ </div>
+ <div id="trips" hidden>
+  <div id="choices" aria-label="Варианты перелёта"></div>
+  <div id="journey" aria-live="polite">
+   <div id="coverage"></div>
+   <ol id="legs"></ol>
+  </div>
+ </div>
+ <p class="estimate">Оценка по карте · 1 квадрат ≈ 1 533 пк</p>
+</section>
 <div id="tools">
  <div class="glass zoom"><button id="plus" data-icon="plus" title="Приблизить (+)"></button><output id="scale"></output><button id="minus" data-icon="minus" title="Отдалить (−)"></button></div>
  <button class="glass" id="home" data-icon="target" title="Начальный вид (0)"></button>
@@ -47,6 +73,8 @@
  <h2>Управление картой</h2>
  <p>Потяните карту мышью или пальцем. Колесо и жест двумя пальцами меняют масштаб. Для поворота и наклона в 3D потяните правой кнопкой мыши или с зажатым Shift. На сенсорном экране поворачивайте и перемещайте два пальца.</p>
  <p>Чтобы прочитать описание, наведите курсор на объект или удерживайте его пальцем. Нажатие на метку или подпись открывает статью в новой вкладке. Поиск по имени или квадрату, например K-9, перемещает камеру. В легенде можно выделить один из пяти главных маршрутов. Остальные доступны через поиск или золотые ромбы на карте.</p>
+ <p>В режиме «Маршрут» укажите две планеты или спутника через поиск в панели или нажатием на карту. Выберите вариант, чтобы увидеть его целиком. Сплошная линия идёт по гиперпутям, пунктир показывает участки вне сети. При выборе маршрута каждый парсек вне сети получает вчетверо больший вес. Длины указаны без весов. Прямой перелёт условный.</p>
+ <p>По <a href="https://www.starwars.com/star-wars-galaxy-map" target="_blank" rel="noopener">The Essential Atlas</a> сторона квадрата равна 5 000 световых лет. Расстояния оценены по плоской карте без учёта высот и препятствий.</p>
  <p><kbd>/</kbd> Поиск　 <kbd>0</kbd> Сброс　 <kbd>F</kbd> Вся карта　 <kbd>Esc</kbd> Закрыть</p>
  <h2>Данные карты</h2><p id="counts"></p>
  <p>Координаты XY перенесены без изменения. При отдалении пересекающиеся подписи скрываются. Все названия планет можно включить в слоях. Высоты в источнике отсутствуют. Размеры и вид планет условны. Линии гиперпутей обведены по изображению вручную. В слоях можно включить оригинал для сравнения.</p>
