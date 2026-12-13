@@ -41,6 +41,50 @@ function stop() {
   cancelAnimationFrame(moveId)
   moveId = 0
 }
+function showResidents(entries) {
+  const list = $('residentList')
+  list.replaceChildren()
+  $('residents').hidden = !entries?.length
+  $('residentCount').textContent = entries?.length || ''
+  for (const { name, description, databank, subject, wiki } of entries || []) {
+    const row = document.createElement('li')
+    const text = document.createElement('div')
+    const link = document.createElement('a')
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.textContent = name
+    link.href = databank ? 'https://www.starwars.com/databank/' + databank : article(wiki)
+    link.title = databank ? 'Star Wars Databank · ' + (subject || name) : 'Вукипедия · ' + wiki.replaceAll('_', ' ')
+    text.append(link)
+    if (databank) {
+      const photo = document.createElement('img')
+      photo.src = portraits[databank]
+      photo.alt = subject || name
+      row.append(photo)
+      if (subject) {
+        const caption = document.createElement('span')
+        caption.lang = 'en'
+        caption.textContent = subject
+        text.append(caption)
+      }
+    }
+    const summary = document.createElement('p')
+    summary.textContent = description
+    text.append(summary)
+    row.append(text)
+    list.append(row)
+  }
+}
+function updateMore() {
+  const panel = $('details')
+  $('moreDetails').hidden = panel.scrollHeight - panel.clientHeight - panel.scrollTop < 2
+}
+$('details').onscroll = updateMore
+$('moreDetails').onclick = () => {
+  const panel = $('details')
+  panel.scrollBy({ top: panel.clientHeight * 0.8, behavior: 'instant' })
+  panel.focus({ preventScroll: true })
+}
 let held = false
 function pointAt(p, x, y, pin = false) {
   if (p === hover && held === pin) return
@@ -50,6 +94,8 @@ function pointAt(p, x, y, pin = false) {
   hover = p
   held = pin
   tip.hidden = !p
+  $('details').tabIndex = held ? 0 : -1
+  if (!held) $('residents').hidden = true
   tip.classList.toggle('held', held)
   tip.setAttribute('role', held ? 'dialog' : 'tooltip')
   canvas.style.cursor = p && !held ? 'pointer' : 'grab'
@@ -61,13 +107,17 @@ function pointAt(p, x, y, pin = false) {
     $('article').href = p.link
     $('tipHint').textContent = flight.open ? 'Нажмите для выбора точки' :
       p.cat === 1 || p.cat === 2 ? 'Нажмите для подробностей' : 'Открыть в Вукипедии ↗'
+    if (held) showResidents(p.cat === 1 || p.cat === 2 ? inhabitants[p.name] : null)
     $('details').scrollTop = 0
     const w = tip.offsetWidth,
       h = tip.offsetHeight
     const left = x + w + 26 > width - 12 ? x - w - 26 : x + 26
     tip.style.left = clamp(left, 6, width - w - 6) + 'px'
     tip.style.top = clamp(y - h * 0.52, 12, height - h - 12) + 'px'
-    if (held) tip.focus({ preventScroll: true })
+    if (held) {
+      updateMore()
+      tip.focus({ preventScroll: true })
+    }
   }
   draw()
 }

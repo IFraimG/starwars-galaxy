@@ -70,9 +70,16 @@
  <strong id="name"></strong>
  <div id="details">
   <p id="description" lang="en"></p>
+  <section id="residents" aria-labelledby="residentTitle" hidden>
+   <h2 id="residentTitle">Обитатели <span id="residentCount"></span></h2>
+   <ul id="residentList"></ul>
+  </section>
  </div>
  <span id="tipHint"></span>
- <a class="open" id="article" target="_blank" rel="noopener noreferrer">Открыть в Вукипедии ↗</a>
+ <div id="tipActions">
+  <a class="open" id="article" target="_blank" rel="noopener noreferrer">Открыть в Вукипедии ↗</a>
+  <button id="moreDetails" aria-controls="details" hidden>Ещё <i data-icon="up"></i></button>
+ </div>
 </div>
 <button id="compass" title="Север сверху • Сбросить поворот"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#05101caa" stroke="#69849c" stroke-width=".7"/><circle cx="40" cy="40" r="27" fill="none" stroke="#9bb7c8" stroke-dasharray="1 6.07" stroke-width="3"/><g id="needle"><path fill="#f2c578" d="M40 19 47 44 40 40 33 44Z"/><path fill="#90a8bf" d="M40 61 34 44 40 42 46 44Z"/></g></svg></button>
 <footer><span id="coord"></span><div class="gestures"><span><i data-icon="hand"></i>Перемещение</span><span><i data-icon="orbit"></i>ПКМ · Вращение</span><span><i data-icon="mouse"></i>Масштаб</span></div><a href="https://starwars.fandom.com/wiki/Map:Map_of_the_galaxy" target="_blank" rel="noopener">Wookieepedia ↗</a></footer>
@@ -86,8 +93,9 @@
  <p><kbd>/</kbd> Поиск　 <kbd>0</kbd> Сброс　 <kbd>F</kbd> Вся карта　 <kbd>Esc</kbd> Закрыть</p>
  <h2>Данные карты</h2><p id="counts"></p>
  <p>Координаты XY перенесены без изменения. При отдалении пересекающиеся подписи скрываются. Все названия планет можно включить в слоях. Высоты в источнике отсутствуют. Размеры и вид планет условны. Линии гиперпутей обведены по изображению вручную. В слоях можно включить оригинал для сравнения.</p>
+ <p>В разделе «Обитатели» собраны известные народы и характерные животные разных эпох. Сведения есть не для всех миров. Нажмите на название, чтобы открыть источник. На иллюстрациях могут быть представители вида с других планет. Иллюстрации © Lucasfilm Ltd. из <a href="https://www.starwars.com/databank" target="_blank" rel="noopener">Star Wars Databank</a>.</p>
  <p>Метки и описания © участники <a href="https://starwars.fandom.com/wiki/Map:Map_of_the_galaxy?action=history" target="_blank" rel="noopener">Wookieepedia</a> · <a href="https://www.fandom.com/licensing" target="_blank" rel="noopener">CC BY-SA</a>. <a href="https://starwars.fandom.com/wiki/File:Galaxy_Map_Full.png" target="_blank" rel="noopener">Оригинал карты</a> и Star Wars принадлежат правообладателям. Фанатский проект.</p>
 </dialog>
-<script>const source=/*SOURCE*/, lanes=/*LANES*/;const disc=new Image(),reference=new Image();disc.src='/*DISC*/';reference.src='/*REF*/';</script>
+<script>const inhabitants=/*INHABITANTS*/, portraits=/*PORTRAITS*/;const source=/*SOURCE*/, lanes=/*LANES*/;const disc=new Image(),reference=new Image();disc.src='/*DISC*/';reference.src='/*REF*/';</script>
 <script>/*CODE*/</script>
 </body></html>
