@@ -727,7 +727,7 @@ dialog a {
   padding: 14px 0 4px;
   border-top: 1px solid var(--line);
 }
-#residentTitle {
+#residentTitle, #notesHeading {
   margin: 0 0 4px;
   color: var(--gold);
   font-size: 11px;
@@ -847,6 +847,223 @@ dialog a {
   #tip {
     max-height: 90dvh;
     overflow: auto;
+  }
+}
+
+/* Personal planet notes */
+#noteActions, .noteButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#noteActions {
+  justify-content: space-between;
+  padding: 6px 0 10px;
+}
+#noteActions button {
+  font-size: 13px;
+  height: 36px;
+}
+#addNote {
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #ffcf8044;
+  background: #ffcf8014;
+  color: var(--gold);
+  font-weight: 550;
+}
+#addNote svg {
+  width: 16px;
+}
+#addNote:hover {
+  background: #ffcf8026;
+}
+#jumpNotes {
+  color: #bfcee2;
+  padding: 0 6px;
+}
+#planetNotes {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c1d2e6;
+  overflow-wrap: anywhere;
+}
+#noteList article {
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  background: #112136;
+  border-radius: 8px;
+}
+#noteList h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f6ff;
+}
+#noteList p {
+  white-space: pre-wrap;
+}
+#noteList img {
+  display: block;
+  width: 100%;
+  height: clamp(128px, 23dvh, 196px);
+  margin-top: 9px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #06101e;
+}
+#noteDialog {
+  --note-pad: clamp(16px, 5vw, 24px);
+  width: min(448px, 94vw);
+  padding: 0;
+  max-height: 94dvh;
+}
+#noteForm {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(94dvh - 2px);
+}
+#noteFields {
+  padding: var(--note-pad) var(--note-pad) 2px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#notePlanetName {
+  margin-bottom: 3px;
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+#noteHeading {
+  font-size: 22px;
+}
+#noteForm label {
+  min-height: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d0deed;
+}
+#noteForm :is(#noteTitle, textarea) {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #112136;
+  color: #f1f6ff;
+  font: inherit;
+  line-height: 1.45;
+  user-select: text;
+  resize: vertical;
+}
+#noteForm textarea {
+  min-height: 72px;
+}
+#noteTitle:focus, #noteBody:focus, .noteFiles:focus-within {
+  outline: 1px solid var(--gold);
+}
+#noteForm .noteFiles {
+  position: relative;
+  min-height: 44px;
+  border: 1px dashed #94b9dc66;
+  border-radius: 8px;
+  padding: 6px 10px;
+  gap: 6px;
+  margin-top: 14px;
+}
+.noteFiles:hover, .noteFiles:focus-within {
+  background: #132336;
+}
+#noteImages {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#notePreviews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#notePreviews button {
+  position: relative;
+  width: 72px;
+  height: 60px;
+  margin-top: 10px;
+}
+#notePreviews img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+#notePreviews button::after {
+  content: '×';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  line-height: 20px;
+  border-radius: 50%;
+  background: #030916db;
+  font-size: 17px;
+}
+#notePrivacy {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+#noteError {
+  margin: 8px var(--note-pad) 0;
+  color: #ffab97;
+}
+#noteError:empty {
+  display: none;
+}
+.noteButtons {
+  justify-content: flex-end;
+  padding: 16px var(--note-pad) var(--note-pad);
+}
+.noteButtons button {
+  padding: 0 18px;
+  height: 40px;
+  font-weight: 550;
+}
+#saveNote {
+  background: var(--gold);
+  color: #07101e;
+}
+#saveNote:hover {
+  background: #ffdfa7;
+}
+@media (max-width: 600px) {
+  #noteForm :is(#noteTitle, textarea) {
+    font-size: 16px;
+  }
+}
+@media (max-height: 620px) {
+  #noteDialog {
+    --note-pad: 14px;
+  }
+  #noteForm textarea {
+    height: 82px;
+  }
+  .noteButtons {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 370px) {
+  #noteActions button {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+  .noteFiles i {
+    display: none;
   }
 }
 
@@ -1469,6 +1686,14 @@ dialog a {
    <h2 id="residentTitle">Обитатели <span id="residentCount"></span></h2>
    <ul id="residentList"></ul>
   </section>
+  <section id="planetNotes" aria-labelledby="notesHeading" hidden>
+   <h2 id="notesHeading">Личные заметки</h2>
+   <div id="noteActions">
+    <button id="addNote" aria-haspopup="dialog" aria-controls="noteDialog"><i data-icon="plus"></i>Добавить заметку</button>
+    <button id="jumpNotes" aria-controls="noteList" hidden></button>
+   </div>
+   <div id="noteList"></div>
+  </section>
  </div>
  <span id="tipHint"></span>
  <div id="tipActions">
@@ -1476,6 +1701,29 @@ dialog a {
   <button id="moreDetails" aria-controls="details" hidden>Ещё <i data-icon="up"></i></button>
  </div>
 </div>
+<dialog id="noteDialog" class="glass" aria-labelledby="noteHeading" aria-describedby="notePlanetName">
+ <form id="noteForm" method="dialog" autocomplete="off">
+  <div id="noteFields">
+   <p id="notePlanetName"></p>
+   <h2 id="noteHeading">Новая заметка</h2>
+   <label for="noteTitle">Заголовок</label>
+   <input id="noteTitle" required autofocus spellcheck="false">
+   <label for="noteBody">Текст заметки</label>
+   <textarea id="noteBody" rows="5" required spellcheck="false"></textarea>
+   <label class="noteFiles">
+    <i data-icon="picture"></i>Выбрать изображения <span>Необязательно</span>
+    <input id="noteImages" type="file" accept="image/*" multiple>
+   </label>
+   <div id="notePreviews"></div>
+   <p id="notePrivacy">Заметка и изображения сохраняются только в этом браузере.</p>
+  </div>
+  <p id="noteError" role="alert"></p>
+  <div class="noteButtons">
+   <button id="cancelNote" type="button">Отмена</button>
+   <button id="saveNote" type="submit">Сохранить</button>
+  </div>
+ </form>
+</dialog>
 <button id="compass" title="Север сверху • Сбросить поворот"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#05101caa" stroke="#69849c" stroke-width=".7"/><circle cx="40" cy="40" r="27" fill="none" stroke="#9bb7c8" stroke-dasharray="1 6.07" stroke-width="3"/><g id="needle"><path fill="#f2c578" d="M40 19 47 44 40 40 33 44Z"/><path fill="#90a8bf" d="M40 61 34 44 40 42 46 44Z"/></g></svg></button>
 <footer><span id="coord"></span><div class="gestures"><span><i data-icon="hand"></i>Перемещение</span><span><i data-icon="orbit"></i>ПКМ · Вращение</span><span><i data-icon="mouse"></i>Масштаб</span></div><a href="https://starwars.fandom.com/wiki/Map:Map_of_the_galaxy" target="_blank" rel="noopener">Wookieepedia ↗</a></footer>
 <dialog id="info" class="glass">
@@ -2663,6 +2911,7 @@ function render() {
 }
 
 const icons = {
+  picture: 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 5M11 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   ruler: 'M2 16 16 2l6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3',
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   copy: 'M8 8h13v13H8zM15 5V3H3v12h2',
@@ -2752,12 +3001,19 @@ $('moreDetails').onclick = () => {
   panel.scrollBy({ top: panel.clientHeight * 0.8, behavior: 'instant' })
   panel.focus({ preventScroll: true })
 }
+function positionTip(x, y) {
+  const w = tip.offsetWidth, h = tip.offsetHeight
+  const left = x + w + 26 > width - 12 ? x - w - 26 : x + 26
+  tip.style.left = clamp(left, 6, width - w - 6) + 'px'
+  tip.style.top = clamp(y - h * 0.52, 12, height - h - 12) + 'px'
+}
 let held = false
 function pointAt(p, x, y, pin = false) {
   if (p === hover && held === pin) return
   if (!pin && hoverArea && x >= hoverArea.a && x <= hoverArea.b && y >= hoverArea.t && y <= hoverArea.d)
     return
   hoverArea = p ? labels.find((b) => b.p === p) : null
+  if (held || pin) setNotePlanet(pin && p?.cat === 1 ? p : null, x, y)
   hover = p
   held = pin
   tip.hidden = !p
@@ -2776,11 +3032,7 @@ function pointAt(p, x, y, pin = false) {
       p.cat === 1 || p.cat === 2 ? 'Нажмите для подробностей' : 'Открыть в Вукипедии ↗'
     if (held) showResidents(p.cat === 1 || p.cat === 2 ? inhabitants[p.name] : null)
     $('details').scrollTop = 0
-    const w = tip.offsetWidth,
-      h = tip.offsetHeight
-    const left = x + w + 26 > width - 12 ? x - w - 26 : x + 26
-    tip.style.left = clamp(left, 6, width - w - 6) + 'px'
-    tip.style.top = clamp(y - h * 0.52, 12, height - h - 12) + 'px'
+    positionTip(x, y)
     if (held) {
       updateMore()
       tip.focus({ preventScroll: true })
@@ -3150,10 +3402,171 @@ document.addEventListener('keydown', (e) => {
 })
 disc.onload = reference.onload = draw
 window.addEventListener('resize', () => {
-  pointAt(null)
+  if (!$('noteDialog').open) pointAt(null)
   resize()
+  if ($('noteDialog').open) positionTip(notePlanet.x, notePlanet.y)
 })
 resize()
+
+// Every record contains both the text and its local files. Read only this
+// marker's records, including when different markers share the same name.
+function planetNoteRecords(planetId, note) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('starwars-galaxy.notes', 1)
+    open.onupgradeneeded = () => {
+      const notes = open.result.createObjectStore('notes', { autoIncrement: true })
+      notes.createIndex('planetId', 'planetId')
+    }
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      try {
+        const transaction = db.transaction('notes', note ? 'readwrite' : 'readonly')
+        const notes = transaction.objectStore('notes')
+        if (note) notes.add({ ...note, planetId })
+        const records = notes.index('planetId').getAll(planetId)
+        transaction.oncomplete = () => resolve(records.result.reverse())
+        transaction.onabort = () => reject(transaction.error)
+      } catch (error) {
+        reject(error)
+      } finally {
+        // Existing transactions finish before the connection closes.
+        db.close()
+      }
+    }
+  })
+}
+
+const noteDialog = $('noteDialog'), noteForm = $('noteForm'), noteList = $('noteList')
+const notePreviews = $('notePreviews'), noteImages = $('noteImages')
+const selectedImages = new Map()
+let notePlanet = null
+function clearNoteImages(container) {
+  for (const image of container.querySelectorAll('img')) URL.revokeObjectURL(image.src)
+  container.replaceChildren()
+}
+
+function noteImage(file) {
+  const image = document.createElement('img')
+  image.alt = file.name
+  image.src = URL.createObjectURL(file)
+  return image
+}
+
+function showPlanetNotes(records, error = '') {
+  clearNoteImages(noteList)
+  $('jumpNotes').hidden = !records.length
+  $('jumpNotes').textContent = 'К заметкам · ' + records.length
+  noteList.textContent = error
+  for (const { title, body, images } of records) {
+    const article = document.createElement('article')
+    const heading = document.createElement('h3'), text = document.createElement('p')
+    heading.textContent = title
+    text.textContent = body
+    article.append(heading, text)
+    for (const file of images) article.append(noteImage(file))
+    noteList.append(article)
+  }
+  positionTip(notePlanet.x, notePlanet.y)
+  updateMore()
+}
+
+async function setNotePlanet(point, x, y) {
+  clearNoteImages(noteList)
+  $('planetNotes').hidden = !point
+  $('jumpNotes').hidden = true
+  notePlanet = point ? { point, x, y } : null
+  if (!point) return
+
+  // A read may finish after the user has already opened a different card.
+  const view = notePlanet
+  try {
+    const records = await planetNoteRecords(point.id)
+    if (notePlanet === view) showPlanetNotes(records)
+  } catch {
+    if (notePlanet === view) showPlanetNotes([], 'Не удалось прочитать заметки в этом браузере.')
+  }
+}
+
+$('jumpNotes').onclick = () => {
+  noteList.scrollIntoView({ block: 'start' })
+  $('details').focus({ preventScroll: true })
+}
+
+$('addNote').onclick = () => {
+  $('notePlanetName').textContent = notePlanet.point.name + ' · ' + notePlanet.point.cell
+  noteDialog.showModal()
+  $('noteFields').scrollTop = 0
+}
+$('cancelNote').onclick = () => noteDialog.close()
+// Map shortcuts and the card's outside-click handler must ignore the editor.
+noteDialog.onpointerdown = noteDialog.onkeydown = (event) => event.stopPropagation()
+noteDialog.oncancel = (event) => {
+  if (noteForm.inert) event.preventDefault()
+}
+noteDialog.onclose = () => {
+  noteForm.reset()
+  selectedImages.clear()
+  clearNoteImages(notePreviews)
+  $('noteError').textContent = ''
+}
+
+noteImages.onchange = () => {
+  $('noteError').textContent = ''
+  for (const file of noteImages.files) {
+    if (!file.type.startsWith('image/')) {
+      $('noteError').textContent = 'Можно прикрепить только изображения.'
+      continue
+    }
+    const remove = document.createElement('button')
+    const preview = noteImage(file)
+    remove.type = 'button'
+    remove.title = 'Убрать ' + file.name
+    remove.setAttribute('aria-label', remove.title)
+    remove.append(preview)
+    remove.onclick = () => {
+      selectedImages.delete(preview)
+      URL.revokeObjectURL(preview.src)
+      remove.remove()
+      $('noteError').textContent = ''
+    }
+    // Keep the original File while allowing further selections in the picker.
+    selectedImages.set(preview, file)
+    notePreviews.append(remove)
+  }
+  noteImages.value = ''
+  notePreviews.lastElementChild?.scrollIntoView({ block: 'nearest' })
+}
+
+noteForm.onsubmit = async (event) => {
+  event.preventDefault()
+  if (noteForm.inert) return
+  const title = $('noteTitle').value.trim(), body = $('noteBody').value.trim()
+  if (!title || !body) {
+    $('noteError').textContent = 'Заполните заголовок и текст заметки.'
+    $(title ? 'noteBody' : 'noteTitle').focus()
+    return
+  }
+  const view = notePlanet
+  const images = [...selectedImages.values()]
+  noteForm.inert = true
+  $('noteError').textContent = ''
+  try {
+    await Promise.all(Array.from(selectedImages.keys(), (image) => image.decode()))
+    const records = await planetNoteRecords(view.point.id, { title, body, images })
+    noteDialog.close()
+    if (view === notePlanet) {
+      showPlanetNotes(records)
+      $('planetNotes').scrollIntoView({ block: 'start' })
+    }
+  } catch (error) {
+    $('noteError').textContent = error?.name === 'EncodingError'
+      ? 'Не удалось открыть изображение. Уберите повреждённый файл и попробуйте снова.'
+      : 'Не удалось сохранить заметку. Проверьте доступ и свободное место в хранилище браузера.'
+  } finally {
+    noteForm.inert = false
+  }
+}
 
 const planner = $('planner'), matches = $('matches')
 const fields = [$('departure'), $('arrival')]
