@@ -720,7 +720,7 @@ dialog a {
   padding: 14px 0 4px;
   border-top: 1px solid var(--line);
 }
-#residentTitle {
+#residentTitle, #notesHeading {
   margin: 0 0 4px;
   color: var(--gold);
   font-size: 11px;
@@ -840,6 +840,223 @@ dialog a {
   #tip {
     max-height: 90dvh;
     overflow: auto;
+  }
+}
+
+/* Personal planet notes */
+#noteActions, .noteButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#noteActions {
+  justify-content: space-between;
+  padding: 6px 0 10px;
+}
+#noteActions button {
+  font-size: 13px;
+  height: 36px;
+}
+#addNote {
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #ffcf8044;
+  background: #ffcf8014;
+  color: var(--gold);
+  font-weight: 550;
+}
+#addNote svg {
+  width: 16px;
+}
+#addNote:hover {
+  background: #ffcf8026;
+}
+#jumpNotes {
+  color: #bfcee2;
+  padding: 0 6px;
+}
+#planetNotes {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c1d2e6;
+  overflow-wrap: anywhere;
+}
+#noteList article {
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+  background: #112136;
+  border-radius: 8px;
+}
+#noteList h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #f1f6ff;
+}
+#noteList p {
+  white-space: pre-wrap;
+}
+#noteList img {
+  display: block;
+  width: 100%;
+  height: clamp(128px, 23dvh, 196px);
+  margin-top: 9px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #06101e;
+}
+#noteDialog {
+  --note-pad: clamp(16px, 5vw, 24px);
+  width: min(448px, 94vw);
+  padding: 0;
+  max-height: 94dvh;
+}
+#noteForm {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(94dvh - 2px);
+}
+#noteFields {
+  padding: var(--note-pad) var(--note-pad) 2px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#notePlanetName {
+  margin-bottom: 3px;
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: 0.6px;
+}
+#noteHeading {
+  font-size: 22px;
+}
+#noteForm label {
+  min-height: 30px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d0deed;
+}
+#noteForm :is(#noteTitle, textarea) {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #112136;
+  color: #f1f6ff;
+  font: inherit;
+  line-height: 1.45;
+  user-select: text;
+  resize: vertical;
+}
+#noteForm textarea {
+  min-height: 72px;
+}
+#noteTitle:focus, #noteBody:focus, .noteFiles:focus-within {
+  outline: 1px solid var(--gold);
+}
+#noteForm .noteFiles {
+  position: relative;
+  min-height: 44px;
+  border: 1px dashed #94b9dc66;
+  border-radius: 8px;
+  padding: 6px 10px;
+  gap: 6px;
+  margin-top: 14px;
+}
+.noteFiles:hover, .noteFiles:focus-within {
+  background: #132336;
+}
+#noteImages {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#notePreviews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#notePreviews button {
+  position: relative;
+  width: 72px;
+  height: 60px;
+  margin-top: 10px;
+}
+#notePreviews img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+}
+#notePreviews button::after {
+  content: '×';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  line-height: 20px;
+  border-radius: 50%;
+  background: #030916db;
+  font-size: 17px;
+}
+#notePrivacy {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+#noteError {
+  margin: 8px var(--note-pad) 0;
+  color: #ffab97;
+}
+#noteError:empty {
+  display: none;
+}
+.noteButtons {
+  justify-content: flex-end;
+  padding: 16px var(--note-pad) var(--note-pad);
+}
+.noteButtons button {
+  padding: 0 18px;
+  height: 40px;
+  font-weight: 550;
+}
+#saveNote {
+  background: var(--gold);
+  color: #07101e;
+}
+#saveNote:hover {
+  background: #ffdfa7;
+}
+@media (max-width: 600px) {
+  #noteForm :is(#noteTitle, textarea) {
+    font-size: 16px;
+  }
+}
+@media (max-height: 620px) {
+  #noteDialog {
+    --note-pad: 14px;
+  }
+  #noteForm textarea {
+    height: 82px;
+  }
+  .noteButtons {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 370px) {
+  #noteActions button {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+  .noteFiles i {
+    display: none;
   }
 }
 

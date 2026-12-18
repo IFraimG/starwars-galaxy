@@ -100,6 +100,14 @@
    <h2 id="residentTitle">Обитатели <span id="residentCount"></span></h2>
    <ul id="residentList"></ul>
   </section>
+  <section id="planetNotes" aria-labelledby="notesHeading" hidden>
+   <h2 id="notesHeading">Личные заметки</h2>
+   <div id="noteActions">
+    <button id="addNote" aria-haspopup="dialog" aria-controls="noteDialog"><i data-icon="plus"></i>Добавить заметку</button>
+    <button id="jumpNotes" aria-controls="noteList" hidden></button>
+   </div>
+   <div id="noteList"></div>
+  </section>
  </div>
  <span id="tipHint"></span>
  <div id="tipActions">
@@ -107,6 +115,29 @@
   <button id="moreDetails" aria-controls="details" hidden>Ещё <i data-icon="up"></i></button>
  </div>
 </div>
+<dialog id="noteDialog" class="glass" aria-labelledby="noteHeading" aria-describedby="notePlanetName">
+ <form id="noteForm" method="dialog" autocomplete="off">
+  <div id="noteFields">
+   <p id="notePlanetName"></p>
+   <h2 id="noteHeading">Новая заметка</h2>
+   <label for="noteTitle">Заголовок</label>
+   <input id="noteTitle" required autofocus spellcheck="false">
+   <label for="noteBody">Текст заметки</label>
+   <textarea id="noteBody" rows="5" required spellcheck="false"></textarea>
+   <label class="noteFiles">
+    <i data-icon="picture"></i>Выбрать изображения <span>Необязательно</span>
+    <input id="noteImages" type="file" accept="image/*" multiple>
+   </label>
+   <div id="notePreviews"></div>
+   <p id="notePrivacy">Заметка и изображения сохраняются только в этом браузере.</p>
+  </div>
+  <p id="noteError" role="alert"></p>
+  <div class="noteButtons">
+   <button id="cancelNote" type="button">Отмена</button>
+   <button id="saveNote" type="submit">Сохранить</button>
+  </div>
+ </form>
+</dialog>
 <button id="compass" title="Север сверху • Сбросить поворот"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="30" fill="#05101caa" stroke="#69849c" stroke-width=".7"/><circle cx="40" cy="40" r="27" fill="none" stroke="#9bb7c8" stroke-dasharray="1 6.07" stroke-width="3"/><g id="needle"><path fill="#f2c578" d="M40 19 47 44 40 40 33 44Z"/><path fill="#90a8bf" d="M40 61 34 44 40 42 46 44Z"/></g></svg></button>
 <footer><span id="coord"></span><div class="gestures"><span><i data-icon="hand"></i>Перемещение</span><span><i data-icon="orbit"></i>ПКМ · Вращение</span><span><i data-icon="mouse"></i>Масштаб</span></div><a href="https://starwars.fandom.com/wiki/Map:Map_of_the_galaxy" target="_blank" rel="noopener">Wookieepedia ↗</a></footer>
 <dialog id="info" class="glass">

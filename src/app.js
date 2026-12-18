@@ -1,4 +1,5 @@
 const icons = {
+  picture: 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 5M11 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   ruler: 'M2 16 16 2l6 6L8 22zM6 12l3 3m0-6 2 2m1-5 3 3',
   undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
   copy: 'M8 8h13v13H8zM15 5V3H3v12h2',
@@ -88,12 +89,19 @@ $('moreDetails').onclick = () => {
   panel.scrollBy({ top: panel.clientHeight * 0.8, behavior: 'instant' })
   panel.focus({ preventScroll: true })
 }
+function positionTip(x, y) {
+  const w = tip.offsetWidth, h = tip.offsetHeight
+  const left = x + w + 26 > width - 12 ? x - w - 26 : x + 26
+  tip.style.left = clamp(left, 6, width - w - 6) + 'px'
+  tip.style.top = clamp(y - h * 0.52, 12, height - h - 12) + 'px'
+}
 let held = false
 function pointAt(p, x, y, pin = false) {
   if (p === hover && held === pin) return
   if (!pin && hoverArea && x >= hoverArea.a && x <= hoverArea.b && y >= hoverArea.t && y <= hoverArea.d)
     return
   hoverArea = p ? labels.find((b) => b.p === p) : null
+  if (held || pin) setNotePlanet(pin && p?.cat === 1 ? p : null, x, y)
   hover = p
   held = pin
   tip.hidden = !p
@@ -112,11 +120,7 @@ function pointAt(p, x, y, pin = false) {
       p.cat === 1 || p.cat === 2 ? 'Нажмите для подробностей' : 'Открыть в Вукипедии ↗'
     if (held) showResidents(p.cat === 1 || p.cat === 2 ? inhabitants[p.name] : null)
     $('details').scrollTop = 0
-    const w = tip.offsetWidth,
-      h = tip.offsetHeight
-    const left = x + w + 26 > width - 12 ? x - w - 26 : x + 26
-    tip.style.left = clamp(left, 6, width - w - 6) + 'px'
-    tip.style.top = clamp(y - h * 0.52, 12, height - h - 12) + 'px'
+    positionTip(x, y)
     if (held) {
       updateMore()
       tip.focus({ preventScroll: true })
@@ -486,7 +490,8 @@ document.addEventListener('keydown', (e) => {
 })
 disc.onload = reference.onload = draw
 window.addEventListener('resize', () => {
-  pointAt(null)
+  if (!$('noteDialog').open) pointAt(null)
   resize()
+  if ($('noteDialog').open) positionTip(notePlanet.x, notePlanet.y)
 })
 resize()
